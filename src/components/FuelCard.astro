@@ -58,6 +58,7 @@ const {
 
 <style>
   .fuel-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -67,12 +68,29 @@ const {
     border: 1px solid var(--adc-border);
     border-radius: var(--radius-md);
     box-shadow: var(--adc-shadow-rest);
+    /* The tilt itself is spring-smoothed per frame by script — a CSS
+       transition on transform here would double-smooth it into mush. */
     transform: perspective(700px) rotateX(var(--tilt-x, 0deg))
       rotateY(var(--tilt-y, 0deg));
     transition:
-      transform var(--dur-fast) var(--ease-ignite),
       background-color var(--dur-fast) var(--ease-ignite),
       box-shadow var(--dur-fast) var(--ease-ignite);
+  }
+
+  /* The sheen: the visitor's lamp reflected in the card surface — the
+     light source that justifies the tilt. Script drives --sheen-*. */
+  .fuel-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--sheen-o, 0);
+    background: radial-gradient(
+      60% 80% at var(--sheen-x, 50%) var(--sheen-y, 50%),
+      var(--adc-glow) 0%,
+      transparent 70%
+    );
   }
 
   /* Ignite: the surface warms one step and lifts on a warm under-glow. */

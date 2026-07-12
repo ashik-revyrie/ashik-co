@@ -182,7 +182,7 @@ strong {
   vertical-align: -0.08em;
   margin-left: 0.3em;
   color: var(--adc-ember-text);
-  transition: transform var(--dur-fast) var(--ease-ignite);
+  transition: transform var(--dur-fast) var(--ease-spring);
 }
 
 .link:hover .icon {
@@ -216,7 +216,7 @@ strong {
   vertical-align: -0.12em;
   margin-left: 0.35em;
   color: var(--adc-ember-text);
-  transition: transform var(--dur-fast) var(--ease-ignite);
+  transition: transform var(--dur-fast) var(--ease-spring);
 }
 
 .link-quiet:hover .icon {
@@ -324,22 +324,13 @@ html:not(.js) .sweep {
     transparent 74%
   );
   transform: translate3d(0, calc(var(--scroll-p, 0) * -42%), 0);
-  animation: drift-breathe 9s var(--ease-settle) infinite alternate;
-}
-
-@keyframes drift-breathe {
-  from {
-    opacity: 0.82;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 /* Native scroll-driven timeline where supported (JS fallback sets
-   --scroll-p otherwise; both paths are scrub-tied). */
+   --scroll-p otherwise; both paths are scrub-tied). Driven at :root so
+   every layer — drift, hero art parallax — reads the same progress. */
 @supports (animation-timeline: scroll()) {
-  .drift {
+  :root {
     animation: drift-progress linear both;
     animation-timeline: scroll(root);
   }
@@ -361,10 +352,6 @@ html:not(.js) .sweep {
 
 /* Contact: the pool rests behind the invitation from arrival — the two
    invitations rhyme (EXPERIENCE §6). */
-.drift--settled {
-  animation: none;
-}
-
 .drift--settled .drift-pool {
   transform: translate3d(0, -34%, 0);
 }
@@ -470,6 +457,10 @@ html.dawning body * {
     scroll-behavior: auto;
   }
 
+  :root {
+    animation: none; /* the scroll-progress drive stops at the source */
+  }
+
   .js [data-reveal] {
     transform: none;
   }
@@ -483,12 +474,7 @@ html.dawning body * {
     clip-path: none; /* sweep renders in final state */
   }
 
-  .drift {
-    animation: none;
-  }
-
   .drift-pool {
-    animation: none;
     transform: none;
   }
 

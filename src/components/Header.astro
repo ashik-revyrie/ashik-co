@@ -160,6 +160,26 @@ const isCurrent = (href: string) =>
     text-shadow: 0 0 16px var(--adc-glow);
   }
 
+  /* An ember hairline draws in beneath the word — light traveling along
+     it, left to right in, exiting the way it came. */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 1px;
+    background: var(--adc-ember);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-fast) var(--ease-ignite);
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
   /* Current page carries a lit spark bullet — color-and-shape, never
      color alone. */
   .nav-link.is-current {
@@ -223,6 +243,11 @@ const isCurrent = (href: string) =>
     overflow-y: auto;
     opacity: 1;
     transition: opacity var(--dur-base) var(--ease-settle);
+  }
+
+  /* The room fades up before its items rise — no hard cut on open. */
+  .menu-overlay:not(.is-open) {
+    opacity: 0;
   }
 
   .menu-overlay.is-closing {
@@ -297,7 +322,8 @@ const isCurrent = (href: string) =>
   @media (prefers-reduced-motion: reduce) {
     .site-header,
     .menu-overlay,
-    .menu-item {
+    .menu-item,
+    .nav-link::after {
       transition: none;
     }
 
@@ -339,7 +365,10 @@ const isCurrent = (href: string) =>
 
     function openMenu() {
       overlay.hidden = false;
-      requestAnimationFrame(() => overlay.classList.add('is-open'));
+      // Forced reflow commits the closed styles so the fade always runs —
+      // a rAF here can be starved (throttled tabs) leaving the menu blank.
+      void overlay.offsetHeight;
+      overlay.classList.add('is-open');
       openBtn!.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
       closeBtn!.focus();
@@ -359,7 +388,16 @@ const isCurrent = (href: string) =>
         finish();
       } else {
         overlay.classList.add('is-closing');
-        overlay.addEventListener('transitionend', finish, { once: true });
+        // Belt and suspenders: a throttled tab can swallow transitionend,
+        // which would strand a full-screen scrim over the page.
+        let done = false;
+        const once = () => {
+          if (done) return;
+          done = true;
+          finish();
+        };
+        overlay.addEventListener('transitionend', once, { once: true });
+        setTimeout(once, 450);
       }
     }
 

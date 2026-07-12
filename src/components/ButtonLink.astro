@@ -50,11 +50,24 @@ const {
       border-color var(--dur-fast) var(--ease-ignite),
       color var(--dur-fast) var(--ease-ignite),
       box-shadow var(--dur-fast) var(--ease-ignite),
-      transform var(--dur-fast) var(--ease-ignite);
+      translate var(--dur-fast) var(--ease-spring),
+      scale var(--dur-fast) var(--ease-spring);
+  }
+
+  /* Tactility: a hair of lift on hover, a real press on activation.
+     Individual translate/scale properties so the magnetism script (which
+     drives `translate` inline) and the press state never fight. */
+  .btn:hover {
+    translate: 0 -1px;
+  }
+
+  .btn:active {
+    translate: 0 0;
+    scale: 0.97;
   }
 
   .btn .btn-icon {
-    transition: transform var(--dur-fast) var(--ease-ignite);
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
 
   .btn:hover .btn-icon {
@@ -97,6 +110,14 @@ const {
     .btn,
     .btn .btn-icon {
       transition: none;
+    }
+
+    .btn:hover {
+      translate: none;
+    }
+
+    .btn:active {
+      scale: none;
     }
 
     .btn:hover .btn-icon {

@@ -195,7 +195,9 @@ try {
 let dimCursorLight: () => void = () => {};
 
 if (finePointer.matches && !reduced.matches) {
-  /* ---- Cursor light: the visitor's lamp (EXPERIENCE §10) ---- */
+  /* ---- Cursor light: the visitor's lamp (EXPERIENCE §10).
+     The lamp trails the hand slightly (carried, not bolted on) and
+     focuses — draws in, brightens — near anything interactive. ---- */
   const light = document.createElement('div');
   light.setAttribute('aria-hidden', 'true');
   light.style.cssText = [
@@ -217,6 +219,11 @@ if (finePointer.matches && !reduced.matches) {
 
   let lightX = -500;
   let lightY = -500;
+  let drawnX = -500;
+  let drawnY = -500;
+  let focusScale = 1;
+  let targetScale = 1;
+  let firstMove = true;
   let targetOpacity = 0;
   let scrollDim = false;
   let scrollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -227,18 +234,27 @@ if (finePointer.matches && !reduced.matches) {
   const AMBIENT = 0.22;
   const NEAR_INTERACTIVE = 1;
 
-  function paintLight() {
-    lightRaf = 0;
-    light.style.transform = `translate3d(${lightX}px, ${lightY}px, 0)`;
-    light.style.opacity = String(
-      scrollDim ? 0 : targetOpacity * getLightMax()
-    );
-  }
-
   function getLightMax() {
     return parseFloat(
       getComputedStyle(root).getPropertyValue('--adc-cursor-light') || '0.1'
     );
+  }
+
+  function paintLight() {
+    drawnX += (lightX - drawnX) * 0.18;
+    drawnY += (lightY - drawnY) * 0.18;
+    focusScale += (targetScale - focusScale) * 0.12;
+    light.style.transform = `translate3d(${drawnX}px, ${drawnY}px, 0) scale(${focusScale.toFixed(3)})`;
+    light.style.opacity = String(scrollDim ? 0 : targetOpacity * getLightMax());
+    const settled =
+      Math.abs(lightX - drawnX) < 0.3 &&
+      Math.abs(lightY - drawnY) < 0.3 &&
+      Math.abs(targetScale - focusScale) < 0.004;
+    lightRaf = settled ? 0 : requestAnimationFrame(paintLight);
+  }
+
+  function wakeLight() {
+    if (!lightRaf) lightRaf = requestAnimationFrame(paintLight);
   }
 
   addEventListener(
@@ -246,6 +262,12 @@ if (finePointer.matches && !reduced.matches) {
     (e) => {
       lightX = e.clientX;
       lightY = e.clientY;
+      if (firstMove) {
+        // No swoop in from off-screen: the lamp is simply already there.
+        firstMove = false;
+        drawnX = lightX;
+        drawnY = lightY;
+      }
       const el = e.target as Element | null;
       const interactive = el?.closest(
         'a, button, [data-tilt], .hero, .invite'
@@ -256,7 +278,8 @@ if (finePointer.matches && !reduced.matches) {
         : reading
           ? AMBIENT
           : 0.55;
-      if (!lightRaf) lightRaf = requestAnimationFrame(paintLight);
+      targetScale = interactive ? 1.25 : 1;
+      wakeLight();
     },
     { passive: true }
   );
@@ -264,44 +287,125 @@ if (finePointer.matches && !reduced.matches) {
   // The room dims its own lamp while you scroll (EXPERIENCE §0.2).
   dimCursorLight = () => {
     scrollDim = true;
-    if (!lightRaf) lightRaf = requestAnimationFrame(paintLight);
+    wakeLight();
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
       scrollDim = false;
-      if (!lightRaf) lightRaf = requestAnimationFrame(paintLight);
+      wakeLight();
     }, 300);
   };
 
-  /* ---- Magnetism: ≤6px, ≤2 elements/page (primary CTA + mark) ---- */
+  /* ---- Magnetism: ≤6px, ≤2 elements/page (primary CTA + mark).
+     A velocity spring: live follow under the cursor, one soft overshoot
+     on release. Written to the `translate` property so CSS press states
+     (scale) compose instead of fighting inline transforms. The inner
+     label rides ~40% deeper — two planes, not a sticker. ---- */
   document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+    const inner = el.querySelector<HTMLElement>('.btn-label, .adc-mark');
+    const PULL = 6;
+    const STIFFNESS = 0.16;
+    const DAMPING = 0.78;
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let raf = 0;
+    let engaged = false;
     el.style.willChange = 'transform';
-    el.style.transition = `transform var(--dur-fast) var(--ease-ignite)`;
+
+    function step() {
+      vx = (vx + (tx - x) * STIFFNESS) * DAMPING;
+      vy = (vy + (ty - y) * STIFFNESS) * DAMPING;
+      x += vx;
+      y += vy;
+      if (
+        !engaged &&
+        Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) < 0.1
+      ) {
+        x = y = vx = vy = 0;
+        el.style.translate = '';
+        if (inner) inner.style.translate = '';
+        raf = 0;
+        return;
+      }
+      el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      if (inner)
+        inner.style.translate = `${(x * 0.4).toFixed(2)}px ${(y * 0.4).toFixed(2)}px`;
+      raf = requestAnimationFrame(step);
+    }
+
     el.addEventListener('pointermove', (e) => {
+      engaged = true;
       const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      const pull = 6;
-      el.style.transform = `translate(${(dx / (r.width / 2)) * pull}px, ${
-        (dy / (r.height / 2)) * pull
-      }px)`;
+      tx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * PULL;
+      ty = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * PULL;
+      if (!raf) raf = requestAnimationFrame(step);
     });
     el.addEventListener('pointerleave', () => {
-      el.style.transform = '';
+      engaged = false;
+      tx = ty = 0;
+      if (!raf) raf = requestAnimationFrame(step);
     });
   });
 
-  /* ---- Fuel card tilt: ≤3° toward the cursor ---- */
+  /* ---- Fuel card tilt: ≤3° toward the cursor, smoothed per-frame, with
+     a warm sheen that follows the pointer — the card is lit by your lamp,
+     which is the only reason it's allowed to tilt at all. ---- */
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+    let tRX = 0;
+    let tRY = 0;
+    let rx = 0;
+    let ry = 0;
+    let tSX = 50;
+    let tSY = 50;
+    let sx = 50;
+    let sy = 50;
+    let tGlow = 0;
+    let glow = 0;
+    let raf = 0;
+
+    function step() {
+      rx += (tRX - rx) * 0.14;
+      ry += (tRY - ry) * 0.14;
+      sx += (tSX - sx) * 0.2;
+      sy += (tSY - sy) * 0.2;
+      glow += (tGlow - glow) * 0.12;
+      card.style.setProperty('--tilt-x', `${rx.toFixed(3)}deg`);
+      card.style.setProperty('--tilt-y', `${ry.toFixed(3)}deg`);
+      card.style.setProperty('--sheen-x', `${sx.toFixed(2)}%`);
+      card.style.setProperty('--sheen-y', `${sy.toFixed(2)}%`);
+      card.style.setProperty('--sheen-o', glow.toFixed(3));
+      const settled =
+        Math.abs(tRX - rx) < 0.01 &&
+        Math.abs(tRY - ry) < 0.01 &&
+        Math.abs(tSX - sx) < 0.15 &&
+        Math.abs(tSY - sy) < 0.15 &&
+        Math.abs(tGlow - glow) < 0.005;
+      raf = settled ? 0 : requestAnimationFrame(step);
+    }
+
+    function wake() {
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
-      card.style.setProperty('--tilt-x', `${(-py * 6).toFixed(2)}deg`);
-      card.style.setProperty('--tilt-y', `${(px * 6).toFixed(2)}deg`);
+      tRX = -py * 6;
+      tRY = px * 6;
+      tSX = (px + 0.5) * 100;
+      tSY = (py + 0.5) * 100;
+      tGlow = 0.75;
+      wake();
     });
     card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--tilt-x', '0deg');
-      card.style.setProperty('--tilt-y', '0deg');
+      tRX = 0;
+      tRY = 0;
+      tGlow = 0;
+      wake();
     });
   });
 }

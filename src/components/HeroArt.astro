@@ -40,12 +40,17 @@ import Mark from './Mark.astro';
     }
   }
 
+  /* Parallax depth: as the page scrolls, each layer lags behind the text
+     in proportion to its distance — the key light (nearest atmosphere)
+     least, the dissolved monogram (deepest) most. Scrub-tied to the same
+     --scroll-p that drives the drift; no listeners of its own. */
   .art-key {
     position: absolute;
     top: -45%;
     right: -25%;
     width: 110%;
     height: 130%;
+    translate: 0 calc(var(--scroll-p, 0) * 14vh);
     opacity: var(--adc-art-key);
     background: radial-gradient(
       closest-side at 72% 30%,
@@ -61,6 +66,7 @@ import Mark from './Mark.astro';
     right: -35%;
     width: 100%;
     height: 120%;
+    translate: 0 calc(var(--scroll-p, 0) * 26vh);
     opacity: var(--adc-art-falloff);
     background: radial-gradient(
       closest-side at 80% 55%,
@@ -73,6 +79,7 @@ import Mark from './Mark.astro';
     position: absolute;
     top: 22%;
     right: 4%;
+    translate: 0 calc(var(--scroll-p, 0) * 42vh);
     opacity: var(--adc-art-mark);
     /* 70% of the monogram dissolves into the dark: only the region the
        key light reaches survives the mask. */
@@ -106,6 +113,12 @@ import Mark from './Mark.astro';
     .hero-art {
       animation: none;
       opacity: 1;
+    }
+
+    .art-key,
+    .art-falloff,
+    .art-mark {
+      translate: none;
     }
   }
 </style>

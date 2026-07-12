@@ -48,7 +48,9 @@ import Icon from './Icon.astro';
     display: grid;
     place-items: center;
     color: var(--adc-ember);
-    transition: filter var(--dur-instant) var(--ease-ignite);
+    transition:
+      filter var(--dur-instant) var(--ease-ignite),
+      scale var(--dur-base) var(--ease-spring);
   }
 
   /* By day the spark rests as an outline of itself — dimmed pigment. */
@@ -69,9 +71,11 @@ import Icon from './Icon.astro';
       0 0 24px var(--adc-glow);
   }
 
-  /* The match strikes the instant it's pressed — feedback before spectacle. */
+  /* The match strikes the instant it's pressed — feedback before
+     spectacle: the spark flares and pops before Dawn sweeps. */
   .theme-toggle:active .tt-spark {
     filter: drop-shadow(0 0 10px var(--adc-ember));
+    scale: 1.35;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -79,6 +83,10 @@ import Icon from './Icon.astro';
     .tt-label,
     .tt-spark {
       transition: none;
+    }
+
+    .theme-toggle:active .tt-spark {
+      scale: none;
     }
   }
 </style>

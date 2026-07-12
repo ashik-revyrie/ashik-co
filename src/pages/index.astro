@@ -183,6 +183,64 @@ import { site, now, homeConviction, fuel } from '../data/site';
     display: block;
   }
 
+  /* ---- Arrival choreography (EXPERIENCE §3): the statement lands first,
+     everything else takes its place behind it. CSS-only, .js-gated so a
+     scriptless visit reads instantly, one-shot, ≤1.2s all-in. ---- */
+  :global(html.js) .hero-line,
+  :global(html.js) .hero-sub,
+  :global(html.js) .hero-ctas {
+    animation: hero-rise 800ms var(--ease-ignite) both;
+  }
+
+  :global(html.js) .hero-line-ember {
+    animation:
+      hero-rise 800ms var(--ease-ignite) 110ms both,
+      ember-bloom 900ms var(--ease-settle) 640ms;
+  }
+
+  :global(html.js) .hero-sub {
+    animation-delay: 230ms;
+  }
+
+  :global(html.js) .hero-ctas {
+    animation-delay: 340ms;
+  }
+
+  :global(html.js) .hero-cue {
+    animation:
+      hero-rise 700ms var(--ease-ignite) 1100ms both,
+      cue-drift 3s var(--ease-settle) 2.8s 3;
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+  }
+
+  /* The trajectory line flares once as it lands, then holds steady —
+     ignition, not a loop. */
+  @keyframes ember-bloom {
+    from {
+      text-shadow: 0 0 0 transparent;
+    }
+    35% {
+      text-shadow: 0 0 42px var(--adc-glow);
+    }
+    to {
+      text-shadow: 0 0 0 transparent;
+    }
+  }
+
+  /* Three quiet nods downward, then the cue holds still — a hint,
+     never a nag (it retires entirely on first scroll). */
+  @keyframes cue-drift {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
   /* The trajectory literally glows (CONTENT §1: second line in ember).
      Large text: ember passes 3:1 in both themes. */
   .hero-line-ember {
@@ -215,6 +273,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
   }
 
   .hero-cue.is-hidden {
+    animation: none; /* the fill-mode would otherwise pin opacity at 1 */
     opacity: 0;
   }
 
@@ -346,6 +405,14 @@ import { site, now, homeConviction, fuel } from '../data/site';
     .invite-email,
     .daylight-invite {
       transition: none;
+    }
+
+    :global(html.js) .hero-line,
+    :global(html.js) .hero-line-ember,
+    :global(html.js) .hero-sub,
+    :global(html.js) .hero-ctas,
+    :global(html.js) .hero-cue {
+      animation: none;
     }
   }
 </style>

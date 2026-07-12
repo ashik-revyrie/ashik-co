@@ -127,6 +127,9 @@
   --dur-dawn: 800ms;
   --ease-ignite: cubic-bezier(0.2, 0, 0, 1);
   --ease-settle: cubic-bezier(0.33, 0, 0.15, 1);
+  /* Spring: one soft overshoot, for release states and press feedback —
+     reserved for elements the hand is touching, never for layout. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.44, 1);
 
   color-scheme: dark;
 }

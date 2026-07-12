@@ -33,10 +33,39 @@ const { marker, prose, turningPoint, index } = Astro.props;
   }
 
   .chapter-turn {
+    position: relative;
     margin-top: var(--space-6);
     padding-left: var(--space-5);
-    border-left: 1px solid var(--adc-border-strong);
     color: var(--adc-text-primary);
     max-width: 30ch;
+  }
+
+  /* The pull-quote rail draws itself down as the sentence arrives —
+     the page underlining its own turning point, once. */
+  .chapter-turn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    bottom: 0.1em;
+    width: 1px;
+    background: var(--adc-border-strong);
+    transform-origin: top;
+  }
+
+  :global(html.js) .chapter-turn::before {
+    transform: scaleY(0);
+    transition: transform 600ms var(--ease-settle) 250ms;
+  }
+
+  :global(html.js) .chapter-turn.is-in::before {
+    transform: scaleY(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .chapter-turn::before {
+      transform: none;
+      transition: none;
+    }
   }
 </style>
