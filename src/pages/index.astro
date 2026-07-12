@@ -1,0 +1,351 @@
+---
+/**
+ * Home — the trailer (CREATIVE-BRIEF §4.1). One scroll, six beats:
+ * Arrival → Orientation → Resonance → Proof → Warmth → Invitation.
+ * Copy is CONTENT.md §1, verbatim. The ember drift (Base layout) carries
+ * the connective warmth down the page and settles on the invitation.
+ */
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import HeroArt from '../components/HeroArt.astro';
+import NowRow from '../components/NowRow.astro';
+import FuelCard from '../components/FuelCard.astro';
+import Conviction from '../components/Conviction.astro';
+import Icon from '../components/Icon.astro';
+import { site, now, homeConviction, fuel } from '../data/site';
+---
+
+<Base title={site.title} description={site.description}>
+  <!-- Beat 1 — Arrival. The 30-second recruiter path completes here:
+       name (mark), identity line, current focus, routes to Now & Contact. -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <HeroArt />
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <h1 class="display-xl" id="hero-heading">
+          <span class="hero-line">I build AI products.</span>
+          <span class="hero-line hero-line-ember">Next: AI companies.</span>
+        </h1>
+        <p class="body-lg hero-sub">
+          Lead Business Analyst by title. Product builder by practice.
+          Currently building <strong>FinTrack</strong> — a personal financial
+          operating system — on the way to founding something of my own.
+        </p>
+        <div class="hero-ctas">
+          <ButtonLink href="/now" variant="primary" arrow magnetic>
+            What I'm doing now
+          </ButtonLink>
+          <ButtonLink href="/contact" variant="ghost">Say hi</ButtonLink>
+        </div>
+      </div>
+      <p class="mono hero-cue" data-scroll-cue>scroll — there's a story</p>
+    </div>
+  </section>
+
+  <!-- Beat 2 — Orientation: three peer facts, deliberately flat. -->
+  <Section kicker="01 — WHO" labelledBy="who-heading">
+    <h2 class="sr-only" id="who-heading">Who</h2>
+    <div class="who-lines">
+      <p class="t-h1 who-line" data-reveal style="--stagger: 0">
+        I turn business problems into software people actually use.
+      </p>
+      <p class="t-h1 who-line" data-reveal style="--stagger: 1">
+        I work with AI as a collaborator, not a tool.
+      </p>
+      <p class="t-h1 who-line" data-reveal style="--stagger: 2">
+        The next step isn't a better product. It's a company.
+      </p>
+    </div>
+    <p class="beat-more" data-reveal style="--stagger: 3">
+      <a class="link-quiet" href="/story"
+        >the full story<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </Section>
+
+  <!-- Beat 3 — Resonance: one conviction, the trailer pick. The key
+       phrase takes the gradient as your own scroll drives the light
+       across it — once, one-way. -->
+  <Section kicker="02 — WHAT I BELIEVE" labelledBy="believe-heading">
+    <h2 class="sr-only" id="believe-heading">What I believe</h2>
+    <Conviction conviction={homeConviction} />
+    <p class="beat-more" data-reveal style="--stagger: 2">
+      <a class="link-quiet" href="/story#philosophy"
+        >all five convictions<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </Section>
+
+  <!-- Beat 4 — Proof: the plainest thing on the page, by design. -->
+  <Section kicker="03 — NOW" labelledBy="now-heading">
+    <h2 class="sr-only" id="now-heading">Now</h2>
+    <p class="mono now-stamp" data-reveal>
+      <time datetime={now.code}>{now.stamp}</time>
+    </p>
+    <ul class="now-list" role="list">
+      {
+        now.entries.map((entry, i) => (
+          <NowRow category={entry.category} text={entry.text} stagger={i + 1} />
+        ))
+      }
+    </ul>
+    <p class="beat-more" data-reveal style="--stagger: 4">
+      <a class="link-quiet" href="/now"
+        >the full ledger<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </Section>
+
+  <!-- Beat 5 — Warmth: taste as personality, three equal cards. -->
+  <Section kicker="04 — FUEL" labelledBy="fuel-heading">
+    <h2 class="sr-only" id="fuel-heading">Fuel</h2>
+    <div class="fuel-grid">
+      {
+        fuel.map((item, i) => (
+          <FuelCard
+            variant={item.variant}
+            title={item.title}
+            meta={item.meta}
+            take={item.take}
+            stagger={i}
+          />
+        ))
+      }
+    </div>
+    <p class="beat-more" data-reveal style="--stagger: 3">
+      <a class="link-quiet" href="/fuel"
+        >what feeds the work<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </Section>
+
+  <!-- Beat 6 — Invitation: the email is the CTA; the drift settles here. -->
+  <Section kicker="05 — SAY HI" labelledBy="hi-heading" class="invite">
+    <h2 class="sr-only" id="hi-heading">Say hi</h2>
+    <p class="display invite-line" data-reveal>
+      The best time to know a founder is before the company exists.
+    </p>
+    <p class="invite-email-wrap" data-reveal style="--stagger: 1">
+      <a class="display invite-email" href={`mailto:${site.email}`}
+        >{site.email}</a
+      >
+    </p>
+    <p class="mono invite-nudge" data-reveal style="--stagger: 2">
+      Building something? Hiring someone? Disagree with a conviction? All good
+      reasons.
+    </p>
+    <p class="mono invite-daylight" data-reveal style="--stagger: 3">
+      <button class="daylight-invite" type="button" data-theme-toggle>
+        <span class="daylight-invite-label">try daylight</span>
+      </button>
+    </p>
+  </Section>
+</Base>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ============ Beat 1 — Arrival ============ */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+  }
+
+  .hero-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: var(--header-h);
+    padding-bottom: var(--space-8);
+  }
+
+  .hero-copy {
+    max-width: 100%;
+  }
+
+  .hero-copy .display-xl {
+    max-width: 11em; /* statements, not paragraphs — wraps by word only */
+  }
+
+  .hero-line {
+    display: block;
+  }
+
+  /* The trajectory literally glows (CONTENT §1: second line in ember).
+     Large text: ember passes 3:1 in both themes. */
+  .hero-line-ember {
+    color: var(--adc-ember);
+  }
+
+  .hero-sub {
+    margin-top: var(--space-6);
+    color: var(--adc-text-secondary);
+    max-width: 46ch;
+  }
+
+  .hero-sub strong {
+    color: var(--adc-text-primary);
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  .hero-cue {
+    position: absolute;
+    bottom: max(var(--space-5), env(safe-area-inset-bottom));
+    left: var(--page-margin);
+    color: var(--adc-text-muted);
+    transition: opacity var(--dur-base) var(--ease-settle);
+  }
+
+  .hero-cue.is-hidden {
+    opacity: 0;
+  }
+
+  /* Mobile: the art is atmosphere behind the upper third, dimmed 40% —
+     the words are the hero (EXPERIENCE §4). */
+  @media (max-width: 1023px) {
+    .hero :global(.art-key) {
+      opacity: calc(var(--adc-art-key) * 0.6);
+    }
+
+    .hero :global(.art-falloff) {
+      opacity: calc(var(--adc-art-falloff) * 0.6);
+    }
+
+    .hero :global(.art-mark) {
+      opacity: calc(var(--adc-art-mark) * 0.6);
+      top: 4%;
+      right: -18%;
+    }
+
+    .hero :global(.art-mark-svg) {
+      width: 78vw;
+    }
+  }
+
+  /* ============ Beat 2 — Orientation ============ */
+  .who-lines {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .who-line {
+    color: var(--adc-text-primary);
+    max-width: 26ch; /* ch of the line's own (h1) font, not the parent's */
+  }
+
+  .beat-more {
+    margin-top: var(--space-7);
+  }
+
+  /* ============ Beat 4 — Proof ============ */
+  .now-stamp {
+    color: var(--adc-text-primary);
+    letter-spacing: 0.08em;
+  }
+
+  .now-list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-4);
+    max-width: 70ch;
+    border-top: 1px solid var(--adc-border);
+  }
+
+  /* ============ Beat 5 — Warmth ============ */
+  .fuel-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .fuel-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
+  /* ============ Beat 6 — Invitation ============ */
+  .invite-line {
+    max-width: 18ch;
+    color: var(--adc-text-primary);
+  }
+
+  .invite-email-wrap {
+    margin-top: var(--space-7);
+    overflow-wrap: anywhere;
+  }
+
+  .invite-email {
+    color: var(--adc-ember-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: color-mix(in srgb, var(--adc-ember) 45%, transparent);
+    text-underline-offset: 0.14em;
+    transition:
+      text-decoration-color var(--dur-fast) var(--ease-ignite),
+      filter var(--dur-fast) var(--ease-ignite);
+  }
+
+  .invite-email:hover,
+  .invite-email:focus-visible {
+    text-decoration-color: var(--adc-ember);
+    filter: drop-shadow(0 0 20px var(--adc-glow));
+  }
+
+  .invite-nudge {
+    margin-top: var(--space-6);
+    color: var(--adc-text-muted);
+    max-width: 52ch;
+  }
+
+  /* The quiet matchstick (EXPERIENCE §0.4) — an invitation, not a demand. */
+  .invite-daylight {
+    margin-top: var(--space-8);
+  }
+
+  .daylight-invite {
+    min-height: 44px;
+    color: var(--adc-text-muted);
+    font: inherit;
+    letter-spacing: inherit;
+    transition: color var(--dur-instant) var(--ease-ignite);
+  }
+
+  .daylight-invite-label {
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, var(--adc-ember) 60%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .daylight-invite:hover,
+  .daylight-invite:focus-visible {
+    color: var(--adc-text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-cue,
+    .invite-email,
+    .daylight-invite {
+      transition: none;
+    }
+  }
+</style>

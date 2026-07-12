@@ -1,0 +1,52 @@
+---
+/**
+ * Section shell (DESIGN-SYSTEM §11.3) — vertical-rhythm wrapper with an
+ * optional mono kicker (max one per beat) and optional hairline above.
+ */
+interface Props {
+  /** Wayfinding kicker, e.g. "01 — WHO". Real data only. */
+  kicker?: string;
+  id?: string;
+  hairline?: boolean;
+  labelledBy?: string;
+  class?: string;
+  /** Set to -1 on anchor targets so deep links move focus (WCAG 2.4.3). */
+  tabindex?: number;
+}
+const {
+  kicker,
+  id,
+  hairline = false,
+  labelledBy,
+  class: className,
+  tabindex,
+} = Astro.props;
+---
+
+<section
+  class:list={['beat', { 'has-hairline': hairline }, className]}
+  id={id}
+  aria-labelledby={labelledBy}
+  tabindex={tabindex}
+>
+  <div class="container">
+    {kicker && <p class="kicker beat-kicker" data-reveal>{kicker}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .beat {
+    padding-block: calc(var(--space-beat) / 2);
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  }
+
+  .beat.has-hairline > .container {
+    border-top: 1px solid var(--adc-border);
+    padding-top: calc(var(--space-beat) / 2);
+  }
+
+  .beat-kicker {
+    margin-bottom: var(--space-6);
+  }
+</style>

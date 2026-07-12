@@ -1,0 +1,144 @@
+---
+/**
+ * Base layout — the persistent frame: header, light layers, footer.
+ * SEO per CREATIVE-BRIEF §8.6: Person + WebSite structured data, per-page
+ * titles/descriptions in the brand voice, semantic HTML, static-first.
+ */
+import '../styles/tokens.css';
+import '../styles/fonts.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  /**
+   * Drift intensity (EXPERIENCE §6): 'full' on the Home narrative,
+   * 'low' on reading/utility pages (the room keeps its light low and
+   * steady), 'settled' on Contact — the pool rests behind the invitation
+   * from arrival, echoing Home's final beat.
+   */
+  drift?: 'full' | 'low' | 'settled';
+}
+const {
+  title,
+  description,
+  ogImage = '/og/home.png',
+  drift = 'full',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImageUrl = new URL(ogImage, site.url).href;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${site.url}/#person`,
+      name: site.fullName,
+      alternateName: site.name,
+      jobTitle: site.jobTitle,
+      email: `mailto:${site.email}`,
+      url: site.url,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      name: site.name,
+      url: site.url,
+      publisher: { '@id': `${site.url}/#person` },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="author" content={site.fullName} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0c0a09" data-theme-color />
+
+    <!-- The one permitted render-blocking snippet: no flash of wrong theme.
+         First visit honors prefers-color-scheme; manual choice persists. -->
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add('js');
+        try {
+          var t = localStorage.getItem('adc-theme');
+          if (!t)
+            t = matchMedia('(prefers-color-scheme: light)').matches
+              ? 'daylight'
+              : 'night';
+          if (t === 'daylight')
+            document.documentElement.setAttribute('data-theme', 'daylight');
+        } catch (e) {}
+      })();
+    </script>
+
+    <link
+      rel="preload"
+      href="/fonts/GeneralSans-Variable-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/JetBrainsMono-Variable-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- The light layers: farthest → nearest (DESIGN-SYSTEM §9.1).
+         Decorative, inert, aria-hidden by law. -->
+    <div class:list={['drift', `drift--${drift}`]} aria-hidden="true">
+      <div class="drift-key"></div>
+      <div class="drift-pool"></div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <Header currentPath={Astro.url.pathname} />
+
+    <main id="main" class="page-main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

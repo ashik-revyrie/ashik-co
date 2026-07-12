@@ -1,0 +1,49 @@
+---
+/**
+ * Inner-page opening block: h1 + intro line. Present from first paint
+ * (the h1 is the LCP on utility pages — no entrance animation on it).
+ */
+interface Props {
+  heading: string;
+  /** 'body' = body-lg secondary intro · 'mono' = the logbook voice */
+  introVoice?: 'body' | 'mono';
+  intro?: string;
+}
+const { heading, intro, introVoice = 'body' } = Astro.props;
+---
+
+<header class="page-intro container">
+  <h1 class="display page-title">{heading}</h1>
+  {
+    intro && (
+      <p
+        class:list={[
+          'page-intro-line',
+          introVoice === 'mono' ? 'mono' : 'body-lg',
+        ]}
+      >
+        {intro}
+      </p>
+    )
+  }
+</header>
+
+<style>
+  .page-intro {
+    padding-top: calc(var(--header-h) + var(--space-9));
+  }
+
+  .page-title {
+    color: var(--adc-text-primary);
+  }
+
+  .page-intro-line {
+    margin-top: var(--space-6);
+    color: var(--adc-text-secondary);
+    max-width: 58ch;
+  }
+
+  .page-intro-line.mono {
+    color: var(--adc-text-muted);
+  }
+</style>

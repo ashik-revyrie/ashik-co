@@ -1,0 +1,130 @@
+---
+/**
+ * Fuel card (DESIGN-SYSTEM §11.12) — one component, three variants
+ * (book / place / film). The take is the content; title and metadata
+ * support it. Desktop hover: ≤3° tilt toward the cursor + under-glow
+ * (the maximum permitted "3D object" in v1). Touch: plain pressed state.
+ */
+import type { FuelVariant } from '../data/site';
+
+interface Props {
+  variant: FuelVariant;
+  title: string;
+  meta?: string;
+  take: string;
+  stagger?: number;
+  /**
+   * Fuel-page hierarchy (EXPERIENCE §6): the take is the largest text on
+   * the card — the opinion is the content; title and metadata support it.
+   * Home's condensed strip keeps the title-first hierarchy.
+   */
+  emphasizeTake?: boolean;
+}
+const {
+  variant,
+  title,
+  meta,
+  take,
+  stagger = 0,
+  emphasizeTake = false,
+} = Astro.props;
+---
+
+<article
+  class:list={['fuel-card', { 'take-first': emphasizeTake }]}
+  data-tilt
+  data-reveal
+  style={`--stagger: ${stagger}`}
+>
+  <p class="fuel-variant mono">{variant}</p>
+  {
+    emphasizeTake ? (
+      <>
+        <p class="t-h2 fuel-take-lead">{take}</p>
+        <h3 class="fuel-title-support">
+          {title}
+          {meta && <span class="fuel-meta mono"> — {meta}</span>}
+        </h3>
+      </>
+    ) : (
+      <>
+        <h3 class="t-h2 fuel-title">{title}</h3>
+        {meta && <p class="fuel-meta mono">{meta}</p>}
+        <p class="fuel-take">{take}</p>
+      </>
+    )
+  }
+</article>
+
+<style>
+  .fuel-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-5);
+    background: var(--adc-bg-surface-1);
+    border: 1px solid var(--adc-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--adc-shadow-rest);
+    transform: perspective(700px) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+    transition:
+      transform var(--dur-fast) var(--ease-ignite),
+      background-color var(--dur-fast) var(--ease-ignite),
+      box-shadow var(--dur-fast) var(--ease-ignite);
+  }
+
+  /* Ignite: the surface warms one step and lifts on a warm under-glow. */
+  .fuel-card:hover {
+    background: var(--adc-bg-surface-2);
+    box-shadow: var(--adc-shadow-raise);
+  }
+
+  /* Touch parity: the same warmth as a pressed state. */
+  .fuel-card:active {
+    background: var(--adc-bg-surface-2);
+  }
+
+  .fuel-variant {
+    color: var(--adc-text-muted);
+  }
+
+  .fuel-title {
+    color: var(--adc-text-primary);
+  }
+
+  .fuel-meta {
+    color: var(--adc-text-muted);
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .fuel-take {
+    color: var(--adc-text-secondary);
+    margin-top: auto;
+  }
+
+  /* ---- take-first hierarchy (Fuel page) ---- */
+  .fuel-take-lead {
+    color: var(--adc-text-primary);
+  }
+
+  .fuel-title-support {
+    margin-top: auto;
+    font-size: var(--text-body);
+    font-weight: var(--weight-heading);
+    color: var(--adc-text-secondary);
+  }
+
+  .fuel-title-support .fuel-meta {
+    font-weight: var(--weight-mono);
+    color: var(--adc-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fuel-card {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

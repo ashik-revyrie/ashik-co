@@ -1,0 +1,195 @@
+---
+/**
+ * Story — the feature film (EXPERIENCE §6). One continuous arc:
+ * who → what I believe → how I got here, told as five chapters with
+ * turning points, Philosophy as the mid-page summit, closing into the
+ * ledger. The only long page — wayfinding comes from the mono chapter
+ * position marker, never a progress bar (EXPERIENCE §0.3).
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Section from '../components/Section.astro';
+import Chapter from '../components/Chapter.astro';
+import Conviction from '../components/Conviction.astro';
+import Icon from '../components/Icon.astro';
+import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
+---
+
+<Base
+  title={pageMeta.story.title}
+  description={pageMeta.story.description}
+  ogImage={pageMeta.story.ogImage}
+  drift="low"
+>
+  <PageIntro heading="The story" intro={storyIntro} />
+
+  <div class="story-chapters container">
+    <p class="mono chapter-pos" aria-hidden="true" data-chapter-pos>
+      ch. 01 / {String(chapters.length).padStart(2, '0')}
+    </p>
+    <div class="chapters-list">
+      <h2 class="sr-only">The chapters</h2>
+      {
+        chapters.map((ch, i) => (
+          <Chapter
+            marker={ch.marker}
+            prose={ch.prose}
+            turningPoint={ch.turningPoint}
+            index={i + 1}
+          />
+        ))
+      }
+    </div>
+  </div>
+
+  <Section
+    id="philosophy"
+    kicker="WHAT I BELIEVE"
+    labelledBy="philosophy-heading"
+    hairline
+    tabindex={-1}
+    class="philosophy"
+  >
+    <h2 class="sr-only" id="philosophy-heading">What I believe</h2>
+    <div class="convictions">
+      {
+        convictions.map((c, i) => (
+          <Conviction conviction={c} index={String(i + 1).padStart(2, '0')} />
+        ))
+      }
+    </div>
+  </Section>
+
+  <div class="container story-close">
+    <p class="mono story-close-line" data-reveal>
+      <a class="link-quiet" href="/now"
+        >the story continues in the ledger<Icon
+          name="arrow-right"
+          size={14}
+        /></a
+      >
+    </p>
+  </div>
+</Base>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .story-chapters {
+    position: relative;
+    padding-block: calc(var(--space-beat) / 2);
+  }
+
+  .chapters-list {
+    display: grid;
+    gap: var(--space-beat);
+  }
+
+  /* ---- The chapter position marker: wayfinding in the logbook voice.
+     Margin on desktop, top-of-viewport on mobile (EXPERIENCE §6). ---- */
+  .chapter-pos {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 10;
+    width: max-content;
+    padding: var(--space-1) 0;
+    color: var(--adc-text-muted);
+    background: var(--adc-bg-base);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-ignite);
+  }
+
+  .chapter-pos.is-visible {
+    opacity: 1;
+  }
+
+  html:not(.js) .chapter-pos {
+    display: none; /* it is driven by script; without one it would lie */
+  }
+
+  @media (min-width: 1024px) {
+    .story-chapters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 160px;
+      column-gap: var(--space-6);
+    }
+
+    .chapters-list {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .chapter-pos {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+      justify-self: end;
+      top: calc(var(--header-h) + var(--space-5));
+      background: transparent;
+    }
+  }
+
+  /* ---- Philosophy: the mid-page summit. One conviction per viewport —
+     statement space, never a list. ---- */
+  .convictions {
+    display: grid;
+    gap: var(--space-beat);
+  }
+
+  .story-close {
+    padding-block: calc(var(--space-beat) / 2) var(--space-beat);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chapter-pos {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // The chapter position marker (EXPERIENCE §0.3): updates as chapters
+  // cross the viewport midline. True data, zero chrome. Wayfinding only —
+  // aria-hidden, since headings already carry the structure.
+  const pos = document.querySelector<HTMLElement>('[data-chapter-pos]');
+  const chapterEls = document.querySelectorAll<HTMLElement>('[data-chapter]');
+  const total = String(chapterEls.length).padStart(2, '0');
+
+  if (pos && chapterEls.length) {
+    // A chapter is "current" while it spans the viewport midline.
+    const midline = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const n = String(entry.target.getAttribute('data-chapter')).padStart(2, '0');
+            pos.textContent = `ch. ${n} / ${total}`;
+            pos.classList.add('is-visible');
+          }
+        }
+      },
+      { rootMargin: '-50% 0px -50% 0px' }
+    );
+    chapterEls.forEach((el) => midline.observe(el));
+
+    // The marker retires when the reader leaves the chapters for
+    // Philosophy — its data would otherwise go stale.
+    const philosophy = document.getElementById('philosophy');
+    if (philosophy) {
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) pos.classList.remove('is-visible');
+        },
+        { rootMargin: '-40% 0px -40% 0px' }
+      ).observe(philosophy);
+    }
+  }
+</script>

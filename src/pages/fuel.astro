@@ -1,0 +1,80 @@
+---
+/**
+ * Fuel — the off-screen person (EXPERIENCE §6). Three groups of cards
+ * where the take is the largest text: the opinion is the content, the
+ * title supports it. Utility-fast: group-by-group Reveals and the card
+ * tilt are the only motion.
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Section from '../components/Section.astro';
+import FuelCard from '../components/FuelCard.astro';
+import { pageMeta, fuelIntro, fuelPage } from '../data/site';
+---
+
+<Base
+  title={pageMeta.fuel.title}
+  description={pageMeta.fuel.description}
+  ogImage={pageMeta.fuel.ogImage}
+  drift="low"
+>
+  <PageIntro heading="Fuel" intro={fuelIntro} />
+
+  {
+    fuelPage.map((group) => (
+      <Section kicker={group.kicker} labelledBy={`fuel-${group.variant}`} class="fuel-section">
+        <h2 class="sr-only" id={`fuel-${group.variant}`}>
+          {group.title}
+        </h2>
+        <div class="fuel-page-grid">
+          {group.items.map((item, i) => (
+            <FuelCard
+              variant={group.variant}
+              title={item.title}
+              meta={item.meta}
+              take={item.take}
+              stagger={i % 3}
+              emphasizeTake
+            />
+          ))}
+        </div>
+      </Section>
+    ))
+  }
+</Base>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Utility rhythm — tighter than narrative beats; density is honest. */
+  :global(.fuel-section.beat) {
+    padding-block: var(--space-7);
+  }
+
+  .fuel-page-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .fuel-page-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .fuel-page-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

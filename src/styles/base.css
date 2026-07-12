@@ -1,0 +1,508 @@
+/* ============================================================
+   ASHIK.CO — Base layer
+   Reset, typography, the five motion verbs, texture, craft.
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--adc-bg-base);
+  color: var(--adc-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-body);
+  line-height: 1.65;
+  min-height: 100svh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+strong {
+  font-weight: var(--weight-heading);
+}
+
+/* ---- Craft details (DESIGN-SYSTEM §11.17) ---- */
+
+::selection {
+  background: var(--adc-selection);
+  color: var(--adc-text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--adc-ember);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-4);
+  background: var(--adc-bg-surface-3);
+  color: var(--adc-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  border-radius: var(--radius-sm);
+  transform: translateY(calc(-100% - var(--space-6)));
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---- Typography scale ---- */
+
+.display-xl,
+.display,
+.t-h1,
+.t-h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.display-xl {
+  font-size: var(--text-display-xl);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.display {
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.t-h1 {
+  font-size: var(--text-h1);
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.t-h2 {
+  font-size: var(--text-h2);
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.body-lg {
+  font-size: var(--text-body-lg);
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.t-small {
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: var(--weight-mono);
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+/* Wayfinding kicker — max one per beat, the logbook voice. */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: var(--weight-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--adc-text-muted);
+}
+
+/* ---- Layout ---- */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--page-margin));
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+/* ---- Inline link (component 7): never color-only ---- */
+
+.link {
+  color: var(--adc-text-primary);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--adc-ember) 60%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  transition:
+    text-decoration-color var(--dur-instant) var(--ease-ignite),
+    color var(--dur-instant) var(--ease-ignite),
+    filter var(--dur-instant) var(--ease-ignite);
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration-color: var(--adc-ember);
+  filter: drop-shadow(0 0 12px var(--adc-glow));
+}
+
+.link .icon {
+  display: inline-block;
+  vertical-align: -0.08em;
+  margin-left: 0.3em;
+  color: var(--adc-ember-text);
+  transition: transform var(--dur-fast) var(--ease-ignite);
+}
+
+.link:hover .icon {
+  transform: translateX(3px);
+}
+
+/* Quiet mono link — the "the full story →" register. */
+.link-quiet {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: var(--weight-mono);
+  letter-spacing: 0.02em;
+  color: var(--adc-text-secondary);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--adc-ember) 60%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition:
+    color var(--dur-instant) var(--ease-ignite),
+    text-decoration-color var(--dur-instant) var(--ease-ignite);
+}
+
+.link-quiet:hover,
+.link-quiet:focus-visible {
+  color: var(--adc-text-primary);
+  text-decoration-color: var(--adc-ember);
+}
+
+.link-quiet .icon {
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin-left: 0.35em;
+  color: var(--adc-ember-text);
+  transition: transform var(--dur-fast) var(--ease-ignite);
+}
+
+.link-quiet:hover .icon {
+  transform: translateX(3px);
+}
+
+/* ============================================================
+   The verbs
+   ============================================================ */
+
+/* ---- Reveal: rise 8–12px + fade, staggered ≤5, once per page view.
+   Hidden state only applies when JS is present (html.js). ---- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-slow) var(--ease-ignite),
+    transform var(--dur-slow) var(--ease-ignite);
+  transition-delay: calc(var(--stagger, 0) * 50ms);
+}
+
+/* ---- Gradient sweep: the emphasized phrase, scrub-tied, one-way.
+   Base text stays text-primary; an aria-hidden overlay reveals the
+   gradient as scroll drives --sweep-p from 0 → 1. ---- */
+.sweep-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  background: var(--adc-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(-0.2em calc((1 - var(--sweep-p, 0)) * 100%) -0.2em 0);
+  pointer-events: none;
+}
+
+html:not(.js) .sweep {
+  clip-path: none; /* no JS → phrase rests in its lit, final state */
+}
+
+/* ---- Grain: 2.5% monochrome, film in shadow / paper tooth ---- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-underglow);
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ---- Drift: the ember follows attention down the page.
+   A fixed light layer whose warm pool travels with scroll progress and
+   settles beneath the final invitation. Scrub-tied, compositor-only. ---- */
+@property --scroll-p {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+.drift {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-underglow) - 1);
+  pointer-events: none;
+  opacity: var(--adc-drift-opacity);
+}
+
+/* Key light of the page: off-frame source above the upper-right corner —
+   the warmth is visible, the source never is. Eases out as you scroll. */
+.drift-key {
+  position: absolute;
+  inset: -20% -20% auto auto;
+  width: 90%;
+  height: 90%;
+  background: radial-gradient(
+    closest-side at 78% 8%,
+    var(--adc-glow) 0%,
+    transparent 72%
+  );
+  opacity: calc(1 - var(--scroll-p, 0) * 0.8);
+}
+
+/* The travelling pool: starts under the hero, comes to rest behind the
+   invitation, breathing gently once settled. */
+.drift-pool {
+  position: absolute;
+  left: -25%;
+  bottom: -70%;
+  width: 150%;
+  height: 110%;
+  background: radial-gradient(
+    closest-side at 50% 60%,
+    var(--adc-glow) 0%,
+    color-mix(in srgb, var(--adc-heat) 10%, transparent) 45%,
+    transparent 74%
+  );
+  transform: translate3d(0, calc(var(--scroll-p, 0) * -42%), 0);
+  animation: drift-breathe 9s var(--ease-settle) infinite alternate;
+}
+
+@keyframes drift-breathe {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Native scroll-driven timeline where supported (JS fallback sets
+   --scroll-p otherwise; both paths are scrub-tied). */
+@supports (animation-timeline: scroll()) {
+  .drift {
+    animation: drift-progress linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes drift-progress {
+    from {
+      --scroll-p: 0;
+    }
+    to {
+      --scroll-p: 1;
+    }
+  }
+}
+
+/* Reading and utility pages keep their light low and steady. */
+.drift--low {
+  opacity: calc(var(--adc-drift-opacity) * 0.45);
+}
+
+/* Contact: the pool rests behind the invitation from arrival — the two
+   invitations rhyme (EXPERIENCE §6). */
+.drift--settled {
+  animation: none;
+}
+
+.drift--settled .drift-pool {
+  transform: translate3d(0, -34%, 0);
+}
+
+.drift--settled .drift-key {
+  opacity: 0.4;
+}
+
+/* ---- Dawn: the signature moment (theme switch ≤900ms).
+   One wave of light sweeps the page at the gradient's 30° angle via the
+   View Transitions API; surfaces re-light in its wake. Gated behind
+   .dawn-active so page-navigation transitions never inherit the wave. ---- */
+html.dawn-active::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.dawn-active::view-transition-new(root) {
+  animation: dawn-sweep 700ms var(--ease-ignite) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes dawn-sweep {
+  from {
+    clip-path: polygon(-35% 0, 0% 0, -35% 100%, -70% 100%);
+  }
+  to {
+    clip-path: polygon(-35% 0, 170% 0, 135% 100%, -70% 100%);
+  }
+}
+
+/* ---- Page transitions: handoffs, not performances (EXPERIENCE §9).
+   Cross-document View Transitions where supported; the persistent frame
+   (header, footer, light layers) never re-renders — outgoing content
+   Settles down 8px as incoming content Ignites up. ≤300ms total. In
+   browsers without support: instant plain navigation, by design. ---- */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+.site-footer {
+  view-transition-name: site-footer;
+}
+
+.page-main {
+  view-transition-name: page-main;
+}
+
+/* The frame and everything else swap instantly… */
+html:not(.dawn-active)::view-transition-old(root),
+html:not(.dawn-active)::view-transition-new(root),
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(site-footer),
+::view-transition-new(site-footer) {
+  animation-duration: 0s;
+}
+
+/* …while the page content hands off. */
+html:not(.dawn-active)::view-transition-old(page-main) {
+  animation: handoff-settle 150ms var(--ease-settle) both;
+}
+
+html:not(.dawn-active)::view-transition-new(page-main) {
+  animation: handoff-ignite 200ms var(--ease-ignite) 70ms both;
+}
+
+@keyframes handoff-settle {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes handoff-ignite {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Fallback crossfade for browsers without the View Transitions API:
+   one 300ms re-light of every colored property, then the class lifts. */
+html.dawning body,
+html.dawning body * {
+  transition:
+    background-color var(--dur-base) var(--ease-ignite),
+    color var(--dur-base) var(--ease-ignite),
+    border-color var(--dur-base) var(--ease-ignite),
+    fill var(--dur-base) var(--ease-ignite),
+    stroke var(--dur-base) var(--ease-ignite) !important;
+}
+
+/* ============================================================
+   Reduced motion — a first-class design, full meaning parity.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js [data-reveal] {
+    transform: none;
+  }
+
+  .js [data-reveal].is-in {
+    transition: opacity var(--dur-fast) linear;
+    transition-delay: 0ms;
+  }
+
+  .sweep {
+    clip-path: none; /* sweep renders in final state */
+  }
+
+  .drift {
+    animation: none;
+  }
+
+  .drift-pool {
+    animation: none;
+    transform: none;
+  }
+
+  .drift-key {
+    opacity: 1;
+  }
+
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
+    animation: none; /* Dawn degrades to the platform crossfade */
+  }
+
+  html:not(.dawn-active)::view-transition-old(page-main),
+  html:not(.dawn-active)::view-transition-new(page-main) {
+    animation: none; /* page handoffs become instant swaps */
+  }
+}

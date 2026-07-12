@@ -1,0 +1,69 @@
+---
+/**
+ * A group of the Now ledger (DESIGN-SYSTEM §11.11): group heading +
+ * hairline rows of label → plain sentence. A description list, because
+ * that's what a ledger is. Density is honest; nothing here animates
+ * beyond one quiet Reveal.
+ */
+interface Props {
+  title: string;
+  items: ReadonlyArray<{ label: string; text: string }>;
+}
+const { title, items } = Astro.props;
+const slug = title.toLowerCase().replace(/\s+/g, '-');
+---
+
+<section class="now-group" aria-labelledby={`now-${slug}`}>
+  <h2 class="mono now-group-title" id={`now-${slug}`} data-reveal>
+    {title.toUpperCase()}
+  </h2>
+  <dl class="now-dl">
+    {
+      items.map((item, i) => (
+        <div class="now-item" data-reveal style={`--stagger: ${i + 1}`}>
+          <dt class="mono now-label">{item.label.toLowerCase()}</dt>
+          <dd class="mono now-desc">{item.text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .now-group {
+    margin-top: var(--space-8);
+  }
+
+  .now-group-title {
+    letter-spacing: 0.08em;
+    color: var(--adc-text-primary);
+  }
+
+  .now-dl {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--adc-border);
+  }
+
+  .now-item {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--adc-border);
+  }
+
+  .now-label {
+    color: var(--adc-text-muted);
+  }
+
+  .now-desc {
+    margin: 0;
+    color: var(--adc-text-secondary);
+    max-width: 70ch;
+  }
+
+  @media (min-width: 640px) {
+    .now-item {
+      grid-template-columns: 180px 1fr;
+    }
+  }
+</style>

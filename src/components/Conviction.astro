@@ -1,0 +1,52 @@
+---
+/**
+ * Conviction block (DESIGN-SYSTEM §11.9) — one display-size arguable
+ * statement + a short defense. On scroll, the key phrase takes the
+ * contrast-safe gradient in a single scrub-tied sweep, one-way per page
+ * view. Any glue punctuation lives inside the sweep wrapper so a line
+ * break can never strand it.
+ */
+import type { Conviction } from '../data/site';
+
+interface Props {
+  conviction: Conviction;
+  /** Mono index ("01"…) shown on the Story philosophy list. */
+  index?: string;
+}
+const { conviction: c, index } = Astro.props;
+---
+
+<blockquote class="conviction">
+  {index && <p class="kicker conviction-index" data-reveal>{index}</p>}
+  <p class="display conviction-statement" data-reveal>
+    {c.statementBefore}<span class="sweep-wrap" data-sweep
+      >{c.emphasis}<span class="sweep" aria-hidden="true">{c.emphasis}</span
+      >{c.glue}</span
+    >{c.statementAfter}
+  </p>
+  <p class="body-lg conviction-defense" data-reveal style="--stagger: 1">
+    {c.defense}
+  </p>
+</blockquote>
+
+<style>
+  .conviction {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .conviction-index {
+    margin-bottom: var(--space-5);
+  }
+
+  .conviction-statement {
+    max-width: 18ch;
+    color: var(--adc-text-primary);
+  }
+
+  .conviction-defense {
+    margin-top: var(--space-6);
+    color: var(--adc-text-secondary);
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/**
+ * Footer — entirely mono voice (DESIGN-SYSTEM §11.2): email, copyright,
+ * the telemetry line (real data from the Now ledger), and the dormant
+ * mark whose spark ignites on hover.
+ */
+import Mark from './Mark.astro';
+import { site, now } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner mono">
+    <a href="/" class="footer-mark" aria-label="Ashik Dinesh Chembra — home">
+      <Mark size={20} />
+    </a>
+    <p class="footer-line">
+      © {site.fullName}
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a class="footer-link" href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+    <p class="footer-telemetry">
+      last updated: <time datetime={now.code}>{now.code}</time>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--adc-border);
+    padding-block: var(--space-6);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    color: var(--adc-text-muted);
+  }
+
+  .footer-mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--adc-text-secondary);
+    transition: color var(--dur-instant) var(--ease-ignite);
+  }
+
+  .footer-mark:hover,
+  .footer-mark:focus-visible {
+    color: var(--adc-text-primary);
+  }
+
+  .footer-line {
+    margin-inline-end: auto;
+  }
+
+  .footer-sep {
+    margin-inline: var(--space-2);
+  }
+
+  .footer-link {
+    color: var(--adc-text-muted);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, var(--adc-ember) 60%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: color var(--dur-instant) var(--ease-ignite);
+  }
+
+  .footer-link:hover,
+  .footer-link:focus-visible {
+    color: var(--adc-text-primary);
+    text-decoration-color: var(--adc-ember);
+  }
+</style>

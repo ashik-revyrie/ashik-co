@@ -1,0 +1,84 @@
+---
+/**
+ * Theme toggle — worded, not icon-only: Night / Daylight flanking the
+ * spark glyph (lit in Night, outline by day). Activating it triggers Dawn
+ * (DESIGN-SYSTEM §11.4, EXPERIENCE §11). One of the two permitted pills.
+ */
+import Icon from './Icon.astro';
+---
+
+<button
+  class="theme-toggle mono"
+  type="button"
+  data-theme-toggle
+  aria-live="polite"
+  aria-label="Night Daylight — switch to Daylight theme"
+>
+  <span class="tt-label tt-night" aria-hidden="true">Night</span>
+  <span class="tt-spark"><Icon name="spark" size={12} /></span>
+  <span class="tt-label tt-day" aria-hidden="true">Daylight</span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    background: var(--adc-bg-surface-3);
+    border-radius: var(--radius-full);
+    /* Inactive hour rests at secondary: muted fails 4.5:1 on surface-3. */
+    color: var(--adc-text-secondary);
+    box-shadow: var(--adc-shadow-rest);
+    transition: box-shadow var(--dur-instant) var(--ease-ignite);
+  }
+
+  .tt-label {
+    transition: color var(--dur-fast) var(--ease-ignite);
+  }
+
+  /* The active hour reads at full ink; the other recedes. */
+  :global(html:not([data-theme='daylight'])) .tt-night,
+  :global([data-theme='daylight']) .tt-day {
+    color: var(--adc-text-primary);
+  }
+
+  .tt-spark {
+    display: grid;
+    place-items: center;
+    color: var(--adc-ember);
+    transition: filter var(--dur-instant) var(--ease-ignite);
+  }
+
+  /* By day the spark rests as an outline of itself — dimmed pigment. */
+  :global([data-theme='daylight']) .tt-spark {
+    opacity: 0.55;
+  }
+
+  /* Ignite: the spark glimmers faintly — "this one's alive". */
+  .theme-toggle:hover .tt-spark,
+  .theme-toggle:focus-visible .tt-spark {
+    filter: drop-shadow(0 0 6px var(--adc-glow))
+      drop-shadow(0 0 2px var(--adc-ember));
+  }
+
+  .theme-toggle:hover {
+    box-shadow:
+      var(--adc-shadow-rest),
+      0 0 24px var(--adc-glow);
+  }
+
+  /* The match strikes the instant it's pressed — feedback before spectacle. */
+  .theme-toggle:active .tt-spark {
+    filter: drop-shadow(0 0 10px var(--adc-ember));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle,
+    .tt-label,
+    .tt-spark {
+      transition: none;
+    }
+  }
+</style>

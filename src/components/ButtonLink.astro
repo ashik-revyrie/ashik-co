@@ -1,0 +1,106 @@
+---
+/**
+ * Button / primary + ghost (DESIGN-SYSTEM §11.5–6).
+ * Primary: ember fill, glow bloom on hover, magnetic ≤6px (script-gated to
+ * pointer:fine — one of two magnetic elements per page). Ghost: hairline
+ * that warms to ember. Both carry the shared focus/active/touch grammar.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ghost';
+  arrow?: boolean;
+  magnetic?: boolean;
+  class?: string;
+}
+const {
+  href,
+  variant = 'primary',
+  arrow = false,
+  magnetic = false,
+  class: className,
+} = Astro.props;
+---
+
+<a
+  class:list={['btn', `btn-${variant}`, className]}
+  href={href}
+  data-magnetic={magnetic ? '' : undefined}
+>
+  <span class="btn-label"><slot /></span>
+  {arrow && <Icon name="arrow-right" size={18} class="btn-icon" />}
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 52px;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    font-size: var(--text-body);
+    font-weight: var(--weight-heading);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-ignite),
+      border-color var(--dur-fast) var(--ease-ignite),
+      color var(--dur-fast) var(--ease-ignite),
+      box-shadow var(--dur-fast) var(--ease-ignite),
+      transform var(--dur-fast) var(--ease-ignite);
+  }
+
+  .btn .btn-icon {
+    transition: transform var(--dur-fast) var(--ease-ignite);
+  }
+
+  .btn:hover .btn-icon {
+    transform: translateX(3px);
+  }
+
+  /* ---- Primary: closest to the fire ---- */
+  .btn-primary {
+    background: var(--adc-ember-fill);
+    color: var(--adc-text-on-ember);
+  }
+
+  .btn-primary:hover {
+    background: var(--adc-ember-fill-hover);
+    box-shadow: 0 8px 32px var(--adc-glow);
+  }
+
+  .btn-primary:active {
+    background: color-mix(in srgb, var(--adc-ember-fill) 82%, var(--adc-heat));
+    box-shadow: 0 4px 16px var(--adc-glow);
+  }
+
+  /* ---- Ghost: a hairline that warms ---- */
+  .btn-ghost {
+    border: 1px solid var(--adc-border);
+    color: var(--adc-text-primary);
+    background: transparent;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--adc-ember);
+    box-shadow: 0 0 24px var(--adc-glow);
+  }
+
+  .btn-ghost:active {
+    background: var(--adc-bg-surface-1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn .btn-icon {
+      transition: none;
+    }
+
+    .btn:hover .btn-icon {
+      transform: none;
+    }
+  }
+</style>

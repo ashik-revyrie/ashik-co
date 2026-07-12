@@ -1,0 +1,42 @@
+---
+/**
+ * Chapter (DESIGN-SYSTEM §11.10) — mono marker, scene prose at reading
+ * measure, and one pull-quote turning point on a hairline rail: the
+ * sentence you're meant to remember.
+ */
+interface Props {
+  marker: string;
+  prose: string;
+  turningPoint: string;
+  /** 1-based index, used by the Story page's position marker. */
+  index: number;
+}
+const { marker, prose, turningPoint, index } = Astro.props;
+---
+
+<article class="chapter" data-chapter={index}>
+  <p class="kicker chapter-marker" data-reveal>{marker}</p>
+  <p class="body-lg chapter-prose" data-reveal style="--stagger: 1">{prose}</p>
+  <p class="t-h2 chapter-turn" data-reveal style="--stagger: 2">
+    {turningPoint}
+  </p>
+</article>
+
+<style>
+  .chapter-marker {
+    margin-bottom: var(--space-5);
+  }
+
+  .chapter-prose {
+    color: var(--adc-text-secondary);
+    max-width: 62ch;
+  }
+
+  .chapter-turn {
+    margin-top: var(--space-6);
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--adc-border-strong);
+    color: var(--adc-text-primary);
+    max-width: 30ch;
+  }
+</style>

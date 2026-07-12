@@ -1,0 +1,200 @@
+/* ============================================================
+   ASHIK.CO — Design tokens (DESIGN-SYSTEM.md §3–§6, §10)
+   Token-first: no raw value ever appears in a component.
+   Two themes designed independently — Daylight is a re-lit
+   sibling, never an inversion.
+   ============================================================ */
+
+:root {
+  /* ---- Night (default theme) — focus and ambition ---- */
+  --adc-bg-base: #0c0a09;
+  --adc-bg-surface-1: #151110;
+  --adc-bg-surface-2: #1e1815;
+  --adc-bg-surface-3: #282019;
+  --adc-scrim: rgba(12, 10, 9, 0.95);
+
+  --adc-text-primary: #f5f0ea;
+  --adc-text-secondary: #b8ada2;
+  /* Spec value #857A6E passes on bg-base but measures 4.47:1 on
+     bg-surface-1 (card metadata) and 4.46:1 on hovered surface-2 — a
+     failing combination is a broken token (§3.3), so muted is corrected
+     to the nearest warm gray that clears 4.5:1 on every surface. */
+  --adc-text-muted: #8d8276;
+  --adc-text-on-ember: #0c0a09;
+
+  --adc-ember: #ff6b2b;
+  /* Small/body-size accent duty. In Night, ember itself passes 4.5:1
+     (≈6.9:1 on bg-base), so the token resolves to ember. */
+  --adc-ember-text: #ff6b2b;
+  --adc-ember-bright: #ff8a4d;
+  /* Primary button fill + its hover. Night: fill ember, hover brightens
+     ("warming up"). Daylight re-derives both for label contrast. */
+  --adc-ember-fill: #ff6b2b;
+  --adc-ember-fill-hover: #ff8a4d;
+  --adc-heat: #9b2318;
+  --adc-heat-deep: #661410;
+  --adc-gold-faint: #ffb25e;
+
+  --adc-border: rgba(245, 240, 234, 0.1);
+  --adc-border-strong: rgba(245, 240, 234, 0.18);
+  --adc-glow: rgba(255, 107, 43, 0.18);
+  --adc-selection: rgba(255, 107, 43, 0.25);
+
+  /* Signature gradient — heat-deep → heat → ember → gold-faint, 30° warm
+     sweep, max one instance per viewport, always behaves as light. */
+  --adc-gradient: linear-gradient(
+    120deg,
+    var(--adc-heat-deep) 0%,
+    var(--adc-heat) 28%,
+    var(--adc-ember) 64%,
+    var(--adc-gold-faint) 100%
+  );
+  /* Text-fill duty uses the contrast-safe segment of the sweep: every
+     glyph stays ≥3:1 on bg-base (a11y floor beats decoration, §13). */
+  --adc-gradient-text: linear-gradient(
+    100deg,
+    var(--adc-ember) 0%,
+    var(--adc-gold-faint) 100%
+  );
+
+  /* Hero light field intensities (re-graded per theme, §9) */
+  --adc-art-key: 0.5;
+  --adc-art-falloff: 0.32;
+  --adc-art-mark: 0.16;
+  --adc-drift-opacity: 0.5;
+  --adc-cursor-light: 0.1;
+
+  /* Daylight shadows are declared here so Night can zero them:
+     Night elevation = surface step + warm under-glow, never gray. */
+  --adc-shadow-rest: none;
+  --adc-shadow-raise: 0 8px 32px var(--adc-glow);
+
+  /* ---- Type (DESIGN-SYSTEM §4) — fluid 390 → 1440, ratio ≈1.25 ---- */
+  --font-display: 'General Sans', 'General Sans Fallback', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace,
+    'Courier New', monospace;
+
+  --text-display-xl: clamp(2.75rem, 1.543rem + 4.952vw, 6rem);
+  --text-display: clamp(2.25rem, 1.6rem + 2.667vw, 4rem);
+  --text-h1: clamp(1.75rem, 1.379rem + 1.524vw, 2.75rem);
+  --text-h2: clamp(1.375rem, 1.19rem + 0.762vw, 1.875rem);
+  --text-body-lg: clamp(1.125rem, 1.055rem + 0.286vw, 1.3125rem);
+  --text-body: clamp(1rem, 0.977rem + 0.095vw, 1.0625rem);
+  --text-small: 0.875rem;
+  --text-mono: clamp(0.8125rem, 0.789rem + 0.095vw, 0.875rem);
+
+  --weight-display: 650;
+  --weight-heading: 600;
+  --weight-body: 400;
+  --weight-mono: 450;
+
+  /* ---- Space (base-4) & rhythm ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --space-11: 192px;
+  /* Section rhythm between narrative beats: 96px @390 → 192px @1440 */
+  --space-beat: clamp(6rem, 3.78rem + 9.143vw, 12rem);
+
+  --content-max: 1200px;
+  --page-margin: clamp(20px, 1.25rem + 2.5vw, 48px);
+  --header-h: 64px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* ---- Z-index scale (tokenized, no ad-hoc values) ---- */
+  --z-underglow: -1;
+  --z-header: 100;
+  --z-overlay: 200;
+  --z-skip: 300;
+
+  /* ---- Motion (DESIGN-SYSTEM §10) ---- */
+  --dur-instant: 120ms;
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-slow: 450ms;
+  --dur-dawn: 800ms;
+  --ease-ignite: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.33, 0, 0.15, 1);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
+}
+
+/* ============================================================
+   Daylight — clarity and openness. Same person, different hour.
+   Accents deepen (gain pigment) rather than brighten.
+   ============================================================ */
+[data-theme='daylight'] {
+  --adc-bg-base: #faf6f0;
+  --adc-bg-surface-1: #ffffff;
+  --adc-bg-surface-2: #f1eae0;
+  --adc-bg-surface-3: #e9dfd2;
+  --adc-scrim: rgba(250, 246, 240, 0.95);
+
+  --adc-text-primary: #1c1815;
+  --adc-text-secondary: #57504a;
+  /* Spec value #7D746B measures 4.26:1 on warm paper — below the 4.5:1
+     floor. A failing combination is a broken token (§3.3), so the token
+     is corrected to the nearest passing warm gray (5.2:1). */
+  --adc-text-muted: #6e655d;
+  --adc-text-on-ember: #faf6f0;
+
+  --adc-ember: #e05616;
+  --adc-ember-text: #b8430e;
+  --adc-ember-bright: #c24a10;
+  /* Daylight primary-button fill takes ember-text duty so the label
+     passes 4.5:1; hover deepens (gains pigment), per §3.2. */
+  --adc-ember-fill: #b8430e;
+  --adc-ember-fill-hover: #9c380c;
+  --adc-heat: #8c1d18;
+  --adc-heat-deep: #661410;
+  --adc-gold-faint: #f2a65a;
+
+  --adc-border: rgba(28, 24, 21, 0.12);
+  --adc-border-strong: rgba(28, 24, 21, 0.22);
+  --adc-glow: rgba(224, 86, 22, 0.12);
+  --adc-selection: rgba(224, 86, 22, 0.22);
+
+  /* Morning light instead of night fire — lower saturation. */
+  --adc-gradient: linear-gradient(
+    120deg,
+    var(--adc-heat) 0%,
+    var(--adc-ember) 55%,
+    var(--adc-gold-faint) 100%
+  );
+  /* Text duty by day: heat → ember (the gold head fails on paper). */
+  --adc-gradient-text: linear-gradient(
+    100deg,
+    var(--adc-heat) 0%,
+    var(--adc-ember) 100%
+  );
+
+  --adc-art-key: 0.34;
+  --adc-art-falloff: 0.18;
+  --adc-art-mark: 0.2;
+  --adc-drift-opacity: 0.34;
+  --adc-cursor-light: 0.05;
+
+  /* Soft warm-tinted ink shadows — never neutral gray. */
+  --adc-shadow-rest: 0 2px 8px rgba(28, 24, 21, 0.06);
+  --adc-shadow-raise: 0 8px 24px rgba(28, 24, 21, 0.08);
+
+  color-scheme: light;
+}

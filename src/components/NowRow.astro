@@ -1,0 +1,43 @@
+---
+/**
+ * Now entry (DESIGN-SYSTEM §11.11) — a mono ledger row: category chip +
+ * one plain sentence, hairline separators. Deliberately the plainest
+ * component on the site: proof reads as proof because it isn't dressed up.
+ */
+interface Props {
+  category: string;
+  text: string;
+  stagger?: number;
+}
+const { category, text, stagger = 0 } = Astro.props;
+---
+
+<li class="now-row" data-reveal style={`--stagger: ${stagger}`}>
+  <span class="now-chip mono">{category}</span>
+  <span class="now-text mono">{text}</span>
+</li>
+
+<style>
+  .now-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--adc-border);
+  }
+
+  .now-chip {
+    flex-shrink: 0;
+    padding: 2px var(--space-2);
+    border: 1px solid var(--adc-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--adc-text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+
+  .now-text {
+    color: var(--adc-text-secondary);
+  }
+</style>

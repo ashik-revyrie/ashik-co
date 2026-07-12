@@ -1,0 +1,65 @@
+---
+/**
+ * 404 — the easter egg you find by accident (EXPERIENCE §6). The
+ * wittiest page on the site, found only by the lost. Dormant mark
+ * (spark ignites on hover), mono copy, two exits.
+ */
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base
+  title="Page not found — Ashik Dinesh"
+  description="This page doesn't exist yet. Fitting — neither does the company. Both are coming."
+  drift="low"
+>
+  <div class="container lost">
+    <a href="/" class="lost-mark" aria-label="Ashik Dinesh Chembra — home">
+      <Mark size={64} />
+    </a>
+    <h1 class="mono lost-line">
+      This page doesn't exist yet. Fitting — neither does the company. Both
+      are coming.
+    </h1>
+    <p class="mono lost-links">
+      <a class="link-quiet" href="/">home<Icon name="arrow-right" size={14} /></a>
+      <span class="lost-sep" aria-hidden="true">·</span>
+      <a class="link-quiet" href="/now"
+        >what I'm doing now<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </div>
+</Base>
+
+<style>
+  .lost {
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-7);
+    padding-top: var(--header-h);
+  }
+
+  .lost-mark {
+    display: inline-flex;
+    color: var(--adc-text-primary);
+  }
+
+  .lost-line {
+    font-size: var(--text-body-lg);
+    font-weight: var(--weight-mono);
+    line-height: 1.6;
+    color: var(--adc-text-secondary);
+    max-width: 44ch;
+  }
+
+  .lost-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--adc-text-muted);
+  }
+</style>

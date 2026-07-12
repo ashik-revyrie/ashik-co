@@ -1,0 +1,33 @@
+---
+/**
+ * The drawn arrow family + spark glyph (DESIGN-SYSTEM §7).
+ * Stroke-only, 1.5px on a 24px grid (scales with optical size), rounded
+ * joins; the spark triangle is the one permitted filled shape — it echoes
+ * the A's counter in the mark. Icons rest at the parent's color and Ignite
+ * with it — never multicolor, never boxed.
+ */
+interface Props {
+  name: 'arrow-right' | 'arrow-up-right' | 'spark';
+  /** Optical size in px (default 16 — inline with text). */
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: className = '' } = Astro.props;
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke={name === 'spark' ? 'none' : 'currentColor'}
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {name === 'arrow-right' && <path d="M4 12h15M13 5.5 19.5 12 13 18.5" />}
+  {name === 'arrow-up-right' && <path d="M6.5 17.5 17.5 6.5M8 6h9.5v9.5" />}
+  {name === 'spark' && <path fill="currentColor" d="M16.5 4.5v15h-9.2Z" />}
+</svg>

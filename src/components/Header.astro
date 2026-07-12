@@ -1,0 +1,387 @@
+---
+/**
+ * Header — the hallway, not a destination (EXPERIENCE §2).
+ * Mark (left, dormant, magnetic) · 5 text links · theme toggle (right).
+ * Transparent over the hero; gains scrim + hairline after 80px of scroll.
+ * Never hides on scroll. Mobile: mark + toggle + a text button reading
+ * "menu" → full-screen scrim overlay, links at display size with mono
+ * indices, staggered Reveal, Settle on close, focus contained.
+ * /work and /writing slots are reserved in the IA and deliberately not
+ * rendered — an empty nav item is a broken promise (EXPERIENCE §2).
+ */
+import Mark from './Mark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { nav } from '../data/site';
+
+interface Props {
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+const isCurrent = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<header class="site-header" data-header>
+  <div class="header-inner container">
+    <a
+      href="/"
+      class="mark-link"
+      data-magnetic
+      aria-label="Ashik Dinesh Chembra — home"
+    >
+      <Mark size={26} />
+    </a>
+
+    <nav class="nav" aria-label="Site">
+      <ul class="nav-list" role="list">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                class:list={['nav-link', { 'is-current': isCurrent(item.href) }]}
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-end">
+      <ThemeToggle />
+      <button
+        class="menu-button mono"
+        type="button"
+        data-menu-open
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        menu
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay" id="site-menu" data-menu hidden>
+  <div class="menu-top container">
+    <a href="/" class="mark-link" aria-label="Ashik Dinesh Chembra — home">
+      <Mark size={26} />
+    </a>
+    <button class="menu-button mono" type="button" data-menu-close>
+      close
+    </button>
+  </div>
+  <nav class="menu-nav container" aria-label="Site menu">
+    <ul class="menu-list" role="list">
+      {
+        nav.map((item, i) => (
+          <li class="menu-item" style={`--stagger: ${i}`}>
+            <span class="menu-index mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')} —
+            </span>
+            <a
+              class:list={['menu-link', 'display', { 'is-current': isCurrent(item.href) }]}
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              {item.label.toLowerCase()}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    height: var(--header-h);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--dur-fast) var(--ease-ignite),
+      border-color var(--dur-fast) var(--ease-ignite);
+  }
+
+  /* The hallway light turns on when you leave the front room. */
+  .site-header.is-scrolled {
+    background: var(--adc-scrim);
+    border-bottom-color: var(--adc-border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    height: 100%;
+  }
+
+  .mark-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--adc-text-primary);
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .nav-list {
+    display: flex;
+    gap: var(--space-6);
+    list-style: none;
+    padding: 0;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-small);
+    color: var(--adc-text-secondary);
+    text-decoration: none;
+    transition:
+      color var(--dur-instant) var(--ease-ignite),
+      text-shadow var(--dur-instant) var(--ease-ignite);
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: var(--adc-text-primary);
+    text-shadow: 0 0 16px var(--adc-glow);
+  }
+
+  /* Current page carries a lit spark bullet — color-and-shape, never
+     color alone. */
+  .nav-link.is-current {
+    color: var(--adc-text-primary);
+  }
+
+  .nav-link.is-current::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    translate: 0 -50%;
+    border-style: solid;
+    border-width: 6px 0 0 6px;
+    border-color: transparent transparent transparent var(--adc-ember);
+    filter: drop-shadow(0 0 4px var(--adc-glow));
+  }
+
+  .header-end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: var(--space-3);
+    color: var(--adc-text-secondary);
+    transition: color var(--dur-instant) var(--ease-ignite);
+  }
+
+  .menu-button:hover,
+  .menu-button:focus-visible {
+    color: var(--adc-text-primary);
+  }
+
+  /* No-JS: the menu button is inert chrome — show the plain nav instead. */
+  :global(html:not(.js)) .menu-button {
+    display: none;
+  }
+
+  :global(html:not(.js)) .nav {
+    display: block;
+  }
+
+  :global(html:not(.js)) .nav-list {
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-5);
+  }
+
+  /* ---- Mobile menu overlay: solid bg-base (EXPERIENCE §2), never glass ---- */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    background: var(--adc-bg-base);
+    overflow-y: auto;
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-settle);
+  }
+
+  .menu-overlay.is-closing {
+    opacity: 0;
+  }
+
+  .menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .menu-nav {
+    padding-block: var(--space-8);
+  }
+
+  .menu-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .menu-overlay.is-open .menu-item {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-base) var(--ease-ignite),
+      transform var(--dur-base) var(--ease-ignite);
+    transition-delay: calc(var(--stagger) * 50ms);
+  }
+
+  .menu-index {
+    color: var(--adc-text-muted);
+  }
+
+  .menu-link {
+    color: var(--adc-text-primary);
+    text-decoration: none;
+    transition: text-shadow var(--dur-instant) var(--ease-ignite);
+  }
+
+  .menu-link:hover,
+  .menu-link:focus-visible {
+    text-shadow: 0 0 24px var(--adc-glow);
+  }
+
+  .menu-link.is-current {
+    color: var(--adc-ember-text);
+  }
+
+  @media (min-width: 1024px) {
+    .nav {
+      display: block;
+    }
+
+    .menu-button,
+    .menu-overlay {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .menu-overlay,
+    .menu-item {
+      transition: none;
+    }
+
+    .menu-item {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  // Header scrim: an IntersectionObserver sentinel beats a scroll listener.
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) {
+    const sentinel = document.createElement('div');
+    sentinel.style.cssText =
+      'position:absolute;top:80px;height:1px;width:1px;pointer-events:none;';
+    document.body.prepend(sentinel);
+    new IntersectionObserver(
+      ([entry]) =>
+        header.classList.toggle(
+          'is-scrolled',
+          entry.boundingClientRect.top < 0 || !entry.isIntersecting
+        ),
+      { rootMargin: '0px' }
+    ).observe(sentinel);
+  }
+
+  // Mobile menu: open (Reveal, staggered), close (Settle), contain focus.
+  const overlay = document.querySelector<HTMLElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn =
+    overlay?.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (overlay && openBtn && closeBtn) {
+    const focusables = () =>
+      overlay.querySelectorAll<HTMLElement>('a[href], button');
+
+    function openMenu() {
+      overlay.hidden = false;
+      requestAnimationFrame(() => overlay.classList.add('is-open'));
+      openBtn!.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn!.focus();
+      document.addEventListener('keydown', onKeydown);
+    }
+
+    function closeMenu() {
+      const finish = () => {
+        overlay!.classList.remove('is-open', 'is-closing');
+        overlay!.hidden = true;
+        openBtn!.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        openBtn!.focus();
+      };
+      document.removeEventListener('keydown', onKeydown);
+      if (reduced.matches) {
+        finish();
+      } else {
+        overlay.classList.add('is-closing');
+        overlay.addEventListener('transitionend', finish, { once: true });
+      }
+    }
+
+    function onKeydown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        closeMenu();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    openBtn.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', closeMenu);
+  }
+</script>

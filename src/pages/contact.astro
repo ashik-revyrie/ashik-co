@@ -1,0 +1,88 @@
+---
+/**
+ * Contact — the open door (EXPERIENCE §6). Zero-friction invitation
+ * staged as a moment, not a form: the email is the CTA, the ember pool
+ * rests behind it from arrival, and the nudge closes the loop the
+ * convictions opened. Nothing else.
+ */
+import Base from '../layouts/Base.astro';
+import { pageMeta, site, contact } from '../data/site';
+---
+
+<Base
+  title={pageMeta.contact.title}
+  description={pageMeta.contact.description}
+  ogImage={pageMeta.contact.ogImage}
+  drift="settled"
+>
+  <div class="container invite-page">
+    <h1 class="display invite-line">{contact.closingLine}</h1>
+    <p class="body-lg invite-bio" data-reveal>{contact.bio}</p>
+    <p class="invite-email-wrap" data-reveal style="--stagger: 1">
+      <a class="display invite-email" href={`mailto:${site.email}`}
+        >{site.email}</a
+      >
+    </p>
+    <p class="mono invite-nudge" data-reveal style="--stagger: 2">
+      {contact.nudge}
+    </p>
+  </div>
+</Base>
+
+<style>
+  .invite-page {
+    /* The page is the moment: one viewport, generously silent. */
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: var(--header-h);
+    padding-bottom: var(--space-9);
+  }
+
+  .invite-line {
+    max-width: 18ch;
+    color: var(--adc-text-primary);
+  }
+
+  .invite-bio {
+    margin-top: var(--space-6);
+    color: var(--adc-text-secondary);
+    max-width: 52ch;
+  }
+
+  .invite-email-wrap {
+    margin-top: var(--space-8);
+    overflow-wrap: anywhere;
+  }
+
+  /* The most important tap on the site — display-size target. */
+  .invite-email {
+    color: var(--adc-ember-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: color-mix(in srgb, var(--adc-ember) 45%, transparent);
+    text-underline-offset: 0.14em;
+    transition:
+      text-decoration-color var(--dur-fast) var(--ease-ignite),
+      filter var(--dur-fast) var(--ease-ignite);
+  }
+
+  .invite-email:hover,
+  .invite-email:focus-visible {
+    text-decoration-color: var(--adc-ember);
+    filter: drop-shadow(0 0 20px var(--adc-glow));
+  }
+
+  .invite-nudge {
+    margin-top: var(--space-6);
+    color: var(--adc-text-muted);
+    max-width: 52ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .invite-email {
+      transition: none;
+    }
+  }
+</style>

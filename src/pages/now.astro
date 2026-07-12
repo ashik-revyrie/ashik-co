@@ -1,0 +1,40 @@
+---
+/**
+ * Now — the heartbeat (EXPERIENCE §6). Live, dated proof: a document,
+ * and proud of it. The fastest page on the site by design — rows Reveal
+ * once in a quiet stagger and nothing else moves. Prior months will
+ * collapse under an `earlier` disclosure once they exist; with one month
+ * of history, rendering that chrome would be a lie.
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import NowGroup from '../components/NowGroup.astro';
+import { pageMeta, now, nowIntro, nowLedger } from '../data/site';
+---
+
+<Base
+  title={pageMeta.now.title}
+  description={pageMeta.now.description}
+  ogImage={pageMeta.now.ogImage}
+  drift="low"
+>
+  <PageIntro heading="Now" intro={nowIntro} introVoice="mono" />
+
+  <div class="container ledger">
+    <p class="mono ledger-stamp">
+      <time datetime={now.code}>{now.stamp}</time>
+    </p>
+    {nowLedger.map((group) => <NowGroup title={group.title} items={group.items} />)}
+  </div>
+</Base>
+
+<style>
+  .ledger {
+    padding-block: var(--space-8) var(--space-beat);
+  }
+
+  .ledger-stamp {
+    color: var(--adc-text-primary);
+    letter-spacing: 0.08em;
+  }
+</style>

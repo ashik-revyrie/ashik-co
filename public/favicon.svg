@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The spark: the A's counter from the ADC mark, lit. -->
+  <rect width="32" height="32" rx="7" fill="#0C0A09"/>
+  <path d="M22.5 6.5v19H10.2Z" fill="#FF6B2B"/>
+</svg>

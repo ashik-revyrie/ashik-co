@@ -1,0 +1,111 @@
+---
+/**
+ * The mark-based hero (DESIGN-SYSTEM §8.1 fallback, deliberately chosen):
+ * the ADC monogram at architectural scale, 70% dissolved into the page
+ * darkness, revealed only where the off-frame key light from the upper
+ * right reaches it — the monogram mid-ignition. All depth is light, not
+ * geometry: two gradient fields + a masked SVG, zero runtime cost.
+ * Decorative by law (§13.8): gradients never carry information.
+ * Dawn re-lights the same composition via theme tokens (§9).
+ */
+import Mark from './Mark.astro';
+---
+
+<div class="hero-art" aria-hidden="true">
+  <!-- Key light: warm, source off-frame above the upper-right corner. -->
+  <div class="art-key"></div>
+  <!-- Heat falloff: the red in the shadow edge of the pool. -->
+  <div class="art-falloff"></div>
+  <!-- The monogram, lit only where the key reaches it. -->
+  <div class="art-mark">
+    <Mark size={280} class="art-mark-svg" />
+  </div>
+</div>
+
+<style>
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    opacity: 0;
+    animation: art-bloom 400ms var(--ease-ignite) 200ms forwards;
+  }
+
+  /* The hero's first light: it blooms in after the text is already
+     readable (EXPERIENCE §3, step 2). Text never waits for the picture. */
+  @keyframes art-bloom {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .art-key {
+    position: absolute;
+    top: -45%;
+    right: -25%;
+    width: 110%;
+    height: 130%;
+    opacity: var(--adc-art-key);
+    background: radial-gradient(
+      closest-side at 72% 30%,
+      color-mix(in srgb, var(--adc-gold-faint) 26%, transparent) 0%,
+      color-mix(in srgb, var(--adc-ember) 16%, transparent) 34%,
+      transparent 74%
+    );
+  }
+
+  .art-falloff {
+    position: absolute;
+    top: 0;
+    right: -35%;
+    width: 100%;
+    height: 120%;
+    opacity: var(--adc-art-falloff);
+    background: radial-gradient(
+      closest-side at 80% 55%,
+      color-mix(in srgb, var(--adc-heat) 32%, transparent) 0%,
+      transparent 72%
+    );
+  }
+
+  .art-mark {
+    position: absolute;
+    top: 22%;
+    right: 4%;
+    opacity: var(--adc-art-mark);
+    /* 70% of the monogram dissolves into the dark: only the region the
+       key light reaches survives the mask. */
+    -webkit-mask-image: radial-gradient(
+      130% 130% at 85% 0%,
+      #000 0%,
+      rgba(0, 0, 0, 0.5) 42%,
+      transparent 70%
+    );
+    mask-image: radial-gradient(
+      130% 130% at 85% 0%,
+      #000 0%,
+      rgba(0, 0, 0, 0.5) 42%,
+      transparent 70%
+    );
+  }
+
+  .art-mark :global(.art-mark-svg) {
+    width: min(44vw, 640px);
+    height: auto;
+  }
+
+  /* The spark of the giant mark holds a quiet ember — the ignition the
+     whole composition is about. */
+  .art-mark :global(.adc-spark) {
+    opacity: 0.9;
+    filter: drop-shadow(0 0 14px var(--adc-glow));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-art {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

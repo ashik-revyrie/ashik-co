@@ -1,0 +1,77 @@
+---
+/**
+ * The ADC mark — the monogram that ignites (DESIGN-SPEC §2).
+ * A·D·C drawn as one continuous-weight unit: the A's right stem doubles as
+ * the D's spine. The triangular counter of the A is the spark — a
+ * negative-space aperture at rest, filled with ember and a soft glow when
+ * lit (hover/focus, the theme switch, once on first load after LCP).
+ * Fill is always currentColor (text-primary or ember) — never a gradient.
+ */
+interface Props {
+  /** Rendered height in px. Width follows the mark's own ratio. */
+  size?: number;
+  class?: string;
+}
+const { size = 28, class: className = '' } = Astro.props;
+const ratio = 262 / 118;
+---
+
+<svg
+  class:list={['adc-mark', className]}
+  width={Math.round(size * ratio)}
+  height={size}
+  viewBox="10 1 262 118"
+  fill="none"
+  aria-hidden="true"
+>
+  <g
+    stroke="currentColor"
+    stroke-width="16"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  >
+    <!-- A: left leg (sharpened angled terminal at the baseline) -->
+    <path d="M26 106 L82 14"></path>
+    <!-- A right stem = D spine -->
+    <path d="M82 10 V110"></path>
+    <!-- A crossbar -->
+    <path d="M45 78 H84"></path>
+    <!-- D bowl -->
+    <path d="M84 18 L108 18 C138 18 154 34 154 60 C154 86 138 102 108 102 L84 102"></path>
+    <!-- C -->
+    <path d="M262 26 C252 19 242 18 234 18 C204 18 186 34 186 60 C186 86 204 102 234 102 C242 102 252 101 262 94"></path>
+  </g>
+  <!-- The spark: the A's counter. Dormant = invisible cutout; lit = ember. -->
+  <path class="adc-spark" d="M74 43 L74 70 L57.5 70 Z"></path>
+</svg>
+
+<style>
+  .adc-mark {
+    color: var(--adc-text-primary);
+    overflow: visible;
+  }
+
+  .adc-spark {
+    fill: var(--adc-ember);
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-ignite),
+      filter var(--dur-base) var(--ease-ignite);
+  }
+
+  /* Ignite: hover/focus on the wrapping link, the once-per-session load
+     bloom (.spark-lit, set by script), and while Dawn runs. */
+  :global(a:hover) > .adc-mark .adc-spark,
+  :global(a:focus-visible) > .adc-mark .adc-spark,
+  .adc-mark:global(.spark-lit) .adc-spark {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px var(--adc-glow))
+      drop-shadow(0 0 3px var(--adc-ember));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .adc-spark {
+      transition: none;
+    }
+  }
+</style>
