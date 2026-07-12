@@ -9,7 +9,7 @@
 import { launch } from 'chrome-launcher';
 import CDP from 'chrome-remote-interface';
 
-const BASE = 'http://localhost:4321';
+const BASE = process.env.BASE || 'http://localhost:4321';
 const results = {};
 const consoleErrors = [];
 

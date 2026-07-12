@@ -65,7 +65,15 @@ const isCurrent = (href: string) =>
   </div>
 </header>
 
-<div class="menu-overlay" id="site-menu" data-menu hidden>
+<div
+  class="menu-overlay"
+  id="site-menu"
+  data-menu
+  role="dialog"
+  aria-modal="true"
+  aria-label="Site menu"
+  hidden
+>
   <div class="menu-top container">
     <a href="/" class="mark-link" aria-label="Ashik Dinesh Chembra — home">
       <Mark size={26} />
@@ -362,6 +370,12 @@ const isCurrent = (href: string) =>
   if (overlay && openBtn && closeBtn) {
     const focusables = () =>
       overlay.querySelectorAll<HTMLElement>('a[href], button');
+    // The page behind a modal is out of reach for every user, not just
+    // pointer users: inert removes it from tab order and the a11y tree.
+    const behind = () =>
+      document.querySelectorAll<HTMLElement>(
+        'main, .site-header, .site-footer, .skip-link'
+      );
 
     function openMenu() {
       overlay.hidden = false;
@@ -371,20 +385,22 @@ const isCurrent = (href: string) =>
       overlay.classList.add('is-open');
       openBtn!.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
+      behind().forEach((el) => (el.inert = true));
       closeBtn!.focus();
       document.addEventListener('keydown', onKeydown);
     }
 
-    function closeMenu() {
+    function closeMenu(instant = false) {
       const finish = () => {
         overlay!.classList.remove('is-open', 'is-closing');
         overlay!.hidden = true;
         openBtn!.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
+        behind().forEach((el) => (el.inert = false));
         openBtn!.focus();
       };
       document.removeEventListener('keydown', onKeydown);
-      if (reduced.matches) {
+      if (instant || reduced.matches) {
         finish();
       } else {
         overlay.classList.add('is-closing');
@@ -400,6 +416,12 @@ const isCurrent = (href: string) =>
         setTimeout(once, 450);
       }
     }
+
+    // Crossing into desktop hides the overlay via media query; without
+    // this, an open menu would strand the scroll lock and inert frame.
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+      if (e.matches && !overlay.hidden) closeMenu(true);
+    });
 
     function onKeydown(e: KeyboardEvent) {
       if (e.key === 'Escape') {

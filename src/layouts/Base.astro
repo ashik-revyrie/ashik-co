@@ -79,8 +79,11 @@ const structuredData = {
             t = matchMedia('(prefers-color-scheme: light)').matches
               ? 'daylight'
               : 'night';
-          if (t === 'daylight')
+          if (t === 'daylight') {
             document.documentElement.setAttribute('data-theme', 'daylight');
+            var m = document.querySelector('meta[data-theme-color]');
+            if (m) m.setAttribute('content', '#faf6f0');
+          }
         } catch (e) {}
       })();
     </script>

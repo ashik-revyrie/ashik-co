@@ -144,17 +144,6 @@ import { site, now, homeConviction, fuel } from '../data/site';
 </Base>
 
 <style>
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   /* ============ Beat 1 — Arrival ============ */
   .hero {
     position: relative;
@@ -378,6 +367,11 @@ import { site, now, homeConviction, fuel } from '../data/site';
   /* The quiet matchstick (EXPERIENCE §0.4) — an invitation, not a demand. */
   .invite-daylight {
     margin-top: var(--space-8);
+  }
+
+  /* No JS → no Dawn: the matchstick only appears when it can strike. */
+  :global(html:not(.js)) .invite-daylight {
+    display: none;
   }
 
   .daylight-invite {

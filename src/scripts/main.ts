@@ -17,6 +17,14 @@ const root = document.documentElement;
 const THEME_KEY = 'adc-theme';
 let activeTransition: ViewTransition | null = null;
 
+// A status region announces the switch — aria-live on the button itself
+// can't (its visible words are aria-hidden). Created once at startup so
+// the first announcement is reliable.
+const themeStatus = document.createElement('span');
+themeStatus.className = 'sr-only';
+themeStatus.setAttribute('role', 'status');
+document.body.appendChild(themeStatus);
+
 function currentTheme(): 'night' | 'daylight' {
   return root.getAttribute('data-theme') === 'daylight' ? 'daylight' : 'night';
 }
@@ -32,6 +40,8 @@ function applyTheme(theme: 'night' | 'daylight') {
   document
     .querySelector('meta[data-theme-color]')
     ?.setAttribute('content', theme === 'daylight' ? '#faf6f0' : '#0c0a09');
+  themeStatus.textContent =
+    theme === 'daylight' ? 'Daylight theme on' : 'Night theme on';
   syncThemeLabels(theme);
 }
 
@@ -313,7 +323,7 @@ if (finePointer.matches && !reduced.matches) {
     let vy = 0;
     let raf = 0;
     let engaged = false;
-    el.style.willChange = 'transform';
+    el.style.willChange = 'translate';
 
     function step() {
       vx = (vx + (tx - x) * STIFFNESS) * DAMPING;
