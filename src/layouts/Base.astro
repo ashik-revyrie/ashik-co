@@ -10,6 +10,7 @@ import '../styles/base.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
+import { inject } from '@vercel/analytics';
 
 interface Props {
   title: string;
@@ -120,11 +121,6 @@ const structuredData = {
       type="application/ld+json"
       set:html={JSON.stringify(structuredData)}
     />
-
-    <script>
-      import { inject } from '@vercel/analytics';
-      inject();
-    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -147,6 +143,9 @@ const structuredData = {
 
     <script>
       import '../scripts/main';
+    </script>
+    <script>
+      inject();
     </script>
   </body>
 </html>
