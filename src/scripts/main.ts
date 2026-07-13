@@ -6,11 +6,6 @@
  * prefers-reduced-motion.
  */
 
-import { inject } from '@vercel/analytics';
-
-// Initialize Vercel Web Analytics
-inject();
-
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(pointer: fine)');
 const root = document.documentElement;
