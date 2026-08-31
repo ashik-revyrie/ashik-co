@@ -1,0 +1,172 @@
+---
+/**
+ * Horas — the case study. Same ledger idiom as /work and /work/ashik-co:
+ * label -> plain sentence, hairline rows, one quiet Reveal. Restrained on
+ * purpose — this is a small, real macOS app, not a launch page, and the
+ * mono voice tells only the truth: no feature claimed here beyond what
+ * actually ships, no metric invented to fill a row.
+ *
+ * Meta is declared locally rather than in site.ts `pageMeta`: this page
+ * has no OG image of its own, so it borrows /work's rather than pointing
+ * at a file that does not exist.
+ */
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import Icon from '../../components/Icon.astro';
+
+const meta = {
+  title: 'Horas - Ashik Dinesh',
+  description:
+    'A native macOS menu bar app for tracking and coordinating across timezones. What it does, how it’s built, and where it stands.',
+  ogImage: '/og/work.png',
+  ogImageAlt: 'ADC mark with the headline “Work” on ashik.co',
+};
+
+const sections: ReadonlyArray<{
+  kicker: string;
+  title: string;
+  rows: ReadonlyArray<{ label: string; text: string }>;
+}> = [
+  {
+    kicker: '01 - WHAT IT DOES',
+    title: 'What it does',
+    rows: [
+      {
+        label: 'glance',
+        text: 'Your saved locations, visible straight from the menu bar - no need to open the app to know what time it is somewhere else.',
+      },
+      {
+        label: 'planner',
+        text: 'Scrub through a shared timeline to find the hours that actually overlap, across every saved location at once.',
+      },
+      {
+        label: 'meeting finder',
+        text: 'A built-in finder that suggests times that work for everyone, instead of leaving you to eyeball the overlap yourself.',
+      },
+    ],
+  },
+  {
+    kicker: '02 - HOW IT’S BUILT',
+    title: 'How it’s built',
+    rows: [
+      {
+        label: 'platform',
+        text: 'Native macOS, built with SwiftUI and Swift 6 strict concurrency.',
+      },
+      {
+        label: 'scheduling',
+        text: 'A deterministic scheduling engine sits under Planner and the meeting finder - same inputs, same answer, every time.',
+      },
+      {
+        label: 'data',
+        text: 'Fully offline, local-first. No backend, no account required - nothing about your saved locations or schedule leaves the machine.',
+      },
+    ],
+  },
+  {
+    kicker: '03 - WHERE IT IS',
+    title: 'Where it is',
+    rows: [
+      {
+        label: 'current state',
+        text: 'Built. Landing page live at gethoras.com.',
+      },
+    ],
+  },
+];
+---
+
+<Base
+  title={meta.title}
+  description={meta.description}
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  drift="low"
+>
+  <PageIntro
+    heading="Horas"
+    intro="A native macOS menu bar app for tracking and coordinating across timezones. What it does, how it’s built, and where it stands."
+  />
+
+  {
+    sections.map((section) => {
+      const id = `hr-${section.kicker.slice(0, 2)}`;
+      return (
+        <Section kicker={section.kicker} labelledBy={id} class="cs-section">
+          <h2 class="t-h2 cs-title" id={id} data-reveal>
+            {section.title}
+          </h2>
+          <dl class="cs-dl">
+            {section.rows.map((row, i) => (
+              <div class="cs-item rail-row" data-reveal style={`--stagger: ${i + 1}`}>
+                <dt class="mono cs-label">{row.label}</dt>
+                <dd class="cs-desc">{row.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      );
+    })
+  }
+
+  <div class="container cs-close">
+    <p class="mono cs-close-line" data-reveal>
+      <a class="link-quiet" href="/work/"
+        >back to the ledger<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+    <p class="mono cs-close-line" data-reveal style="--stagger: 1">
+      <a class="link-quiet" href="https://gethoras.com"
+        >see the landing page<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </div>
+</Base>
+
+<style>
+  /* Utility rhythm, matching /work and /work/ashik-co — tighter than the
+     narrative beats on /story. */
+  :global(.cs-section.beat) {
+    padding-block: var(--space-7);
+  }
+
+  .cs-title {
+    color: var(--adc-text-primary);
+  }
+
+  .cs-dl {
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--adc-border);
+  }
+
+  /* Columns and column-gap come from `.rail-row` (base.css) — the same
+     --rail-width vertical as /now's ledger, /work's rows and /story's
+     chapter marker. Below that breakpoint the rail collapses to one
+     column on its own; nothing here overrides it. */
+  .cs-item {
+    row-gap: var(--space-1);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--adc-border);
+  }
+
+  .cs-label {
+    color: var(--adc-text-muted);
+  }
+
+  .cs-desc {
+    margin: 0;
+    color: var(--adc-text-secondary);
+    max-width: var(--measure-prose);
+  }
+
+  /* Same close idiom as /work, /story and /now — two quiet mono exits. */
+  .cs-close {
+    padding-block: calc(var(--space-beat) / 2) var(--space-beat);
+  }
+
+  .cs-close-line + .cs-close-line {
+    margin-top: var(--space-3);
+  }
+</style>
