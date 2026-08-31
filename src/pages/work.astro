@@ -36,7 +36,7 @@ import { pageMeta, workIntro, work } from '../data/site';
           </h2>
           <dl class="work-dl">
             {entry.fields.map((field, i) => (
-              <div class="work-item" data-reveal style={`--stagger: ${i + 1}`}>
+              <div class="work-item rail-row" data-reveal style={`--stagger: ${i + 1}`}>
                 <dt class="mono work-label">{field.label}</dt>
                 <dd class="work-desc">{field.text}</dd>
               </div>
@@ -84,9 +84,11 @@ import { pageMeta, workIntro, work } from '../data/site';
     border-top: 1px solid var(--adc-border);
   }
 
+  /* Columns/column-gap from `.rail-row` (base.css) — same --rail-width
+     as /now's ledger and /story's chapter marker. */
   .work-item {
-    display: grid;
-    gap: var(--space-1) var(--space-5);
+    row-gap: var(--space-1);
+    align-items: baseline;
     padding-block: var(--space-4);
     border-bottom: 1px solid var(--adc-border);
   }
@@ -98,7 +100,7 @@ import { pageMeta, workIntro, work } from '../data/site';
   .work-desc {
     margin: 0;
     color: var(--adc-text-secondary);
-    max-width: 62ch;
+    max-width: var(--measure-prose);
   }
 
   .work-link {
@@ -112,12 +114,5 @@ import { pageMeta, workIntro, work } from '../data/site';
 
   .work-close-line + .work-close-line {
     margin-top: var(--space-3);
-  }
-
-  @media (min-width: 640px) {
-    .work-item {
-      grid-template-columns: 180px 1fr;
-      align-items: baseline;
-    }
   }
 </style>

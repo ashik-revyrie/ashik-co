@@ -20,13 +20,21 @@ import { pageMeta, now, nowIntro, nowLedger } from '../data/site';
   ogImageAlt={pageMeta.now.ogImageAlt}
   drift="low"
 >
-  <PageIntro heading="Now" intro={nowIntro} introVoice="mono" />
+  <PageIntro heading="Now" intro={nowIntro} />
 
-  <div class="container ledger">
-    <p class="mono ledger-stamp">
+  <div class="container ledger spread">
+    {/* The secondary field (VIS-03) is this page's date margin: the
+        stamp leaves the top of the column and travels the ledger, so
+        every row you read stays visibly dated — which is the page's
+        whole premise. Nothing else goes here: with three sections all
+        within two screens, a jump list would be chrome, and the ledger
+        has no other page-level metadata that is true. */}
+    <p class="mono ledger-stamp spread-aside">
       <time datetime={now.code}>{now.stamp}</time>
     </p>
-    {nowLedger.map((group) => <NowGroup title={group.title} items={group.items} />)}
+    <div class="ledger-groups spread-main">
+      {nowLedger.map((group) => <NowGroup title={group.title} items={group.items} />)}
+    </div>
   </div>
 
   <div class="container ledger-close">
@@ -51,6 +59,18 @@ import { pageMeta, now, nowIntro, nowLedger } from '../data/site';
   .ledger-stamp {
     color: var(--adc-text-primary);
     letter-spacing: 0.08em;
+  }
+
+  /* Desktop: the stamp moves out of the reading column and into the
+     field, sticking beside the ledger it dates. --space-8 matches the
+     first group's own top margin, so the stamp starts on the same
+     baseline as "BUILDING" rather than floating above it. */
+  @media (min-width: 1024px) {
+    .ledger-stamp {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-5));
+      margin-top: var(--space-8);
+    }
   }
 
   .ledger-close {

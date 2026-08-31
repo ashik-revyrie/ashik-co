@@ -12,9 +12,12 @@ interface Props {
   index: number;
 }
 const { marker, prose, turningPoint, index } = Astro.props;
+/* Anchor target for the chapter index in the Story page's secondary
+   field (VIS-03). Padded so the id reads like the marker does. */
+const slug = `ch-${String(index).padStart(2, '0')}`;
 ---
 
-<article class="chapter" data-chapter={index}>
+<article class="chapter" id={slug} data-chapter={index}>
   <h3 class="kicker chapter-marker" data-reveal>{marker}</h3>
   <p class="body-lg chapter-prose" data-reveal style="--stagger: 1">{prose}</p>
   <p class="t-h2 chapter-turn" data-reveal style="--stagger: 2">
@@ -23,13 +26,19 @@ const { marker, prose, turningPoint, index } = Astro.props;
 </article>
 
 <style>
+  /* Jumped to from the chapter index (VIS-03) — clear the fixed header
+     and leave the marker a breath of room above it. */
+  .chapter {
+    scroll-margin-top: calc(var(--header-h) + var(--space-6));
+  }
+
   .chapter-marker {
     margin-bottom: var(--space-5);
   }
 
   .chapter-prose {
     color: var(--adc-text-secondary);
-    max-width: 62ch;
+    max-width: var(--measure-prose);
   }
 
   .chapter-turn {

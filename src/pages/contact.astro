@@ -3,10 +3,25 @@
  * Contact — the open door (EXPERIENCE §6). Zero-friction invitation
  * staged as a moment, not a form: the email is the CTA, the ember pool
  * rests behind it from arrival, and the nudge closes the loop the
- * convictions opened. Nothing else.
+ * convictions opened.
+ *
+ * VIS-03 adds the one thing the page was actually missing rather than
+ * decoration for the empty half: a signature field naming who you are
+ * writing to. Every line in it is data this site already publishes
+ * elsewhere (site.ts, the Work entry, the Now stamp) — the page said
+ * "write to me" without ever saying who "me" is.
  */
 import Base from '../layouts/Base.astro';
-import { pageMeta, site, contact } from '../data/site';
+import { pageMeta, site, contact, work, now } from '../data/site';
+
+/* Both halves of the position, in the same order the hero states them:
+   the title on the contract, then the practice the site demonstrates. */
+const signature = [
+  { label: 'title', value: site.jobTitle.toLowerCase() },
+  { label: 'practice', value: site.jobTitles[1].toLowerCase() },
+  { label: 'building', value: work[0].title },
+  { label: 'as of', value: now.stamp.toLowerCase(), datetime: now.code },
+];
 ---
 
 <Base
@@ -17,16 +32,46 @@ import { pageMeta, site, contact } from '../data/site';
   drift="settled"
 >
   <div class="container invite-page">
-    <h1 class="display invite-line">{contact.closingLine}</h1>
-    <p class="body-lg invite-bio" data-reveal>{contact.bio}</p>
-    <p class="invite-email-wrap" data-reveal style="--stagger: 1">
-      <a class="display invite-email" href={`mailto:${site.email}`}
-        >{site.email}</a
+    <div class="spread invite-spread">
+      <div class="spread-main">
+        <h1 class="display invite-line">{contact.closingLine}</h1>
+        <p class="body-lg invite-bio" data-reveal>{contact.bio}</p>
+        <p class="invite-email-wrap" data-reveal style="--stagger: 1">
+          <a class="display invite-email" href={`mailto:${site.email}`}
+            >{site.email}</a
+          >
+        </p>
+        <p class="invite-nudge" data-reveal style="--stagger: 2">
+          {contact.nudge}
+        </p>
+      </div>
+
+      <aside
+        class="spread-aside invite-signature"
+        aria-labelledby="invite-signature-heading"
+        data-reveal
+        style="--stagger: 3"
       >
-    </p>
-    <p class="mono invite-nudge" data-reveal style="--stagger: 2">
-      {contact.nudge}
-    </p>
+        <h2 class="sr-only" id="invite-signature-heading">Who you're writing to</h2>
+        <p class="mono invite-signature-name">{site.fullName.toLowerCase()}</p>
+        <dl class="mono invite-signature-list">
+          {
+            signature.map((row) => (
+              <div class="invite-signature-row">
+                <dt class="invite-signature-label">{row.label}</dt>
+                <dd class="invite-signature-value">
+                  {row.datetime ? (
+                    <time datetime={row.datetime}>{row.value}</time>
+                  ) : (
+                    row.value
+                  )}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
   </div>
 </Base>
 
@@ -42,14 +87,14 @@ import { pageMeta, site, contact } from '../data/site';
   }
 
   .invite-line {
-    max-width: 18ch;
+    max-width: var(--measure-statement);
     color: var(--adc-text-primary);
   }
 
   .invite-bio {
     margin-top: var(--space-6);
     color: var(--adc-text-secondary);
-    max-width: 52ch;
+    max-width: var(--measure-note);
   }
 
   .invite-email-wrap {
@@ -78,7 +123,51 @@ import { pageMeta, site, contact } from '../data/site';
   .invite-nudge {
     margin-top: var(--space-6);
     color: var(--adc-text-muted);
-    max-width: 52ch;
+    max-width: var(--measure-note);
+  }
+
+  /* ---- The signature field (VIS-03).
+     Below 1024px it is simply the last block on the page — a signature
+     is where a signature goes. At desktop `.spread` (base.css) lifts it
+     into the last 2 of the 12 shared columns and it settles against the
+     foot of the invitation: the composition is asymmetric on both axes,
+     tall left, short right, anchored low. ---- */
+  .invite-signature {
+    margin-top: var(--space-9);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--adc-border);
+  }
+
+  .invite-signature-name {
+    color: var(--adc-text-primary);
+    letter-spacing: 0.08em;
+  }
+
+  .invite-signature-list {
+    margin: var(--space-4) 0 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .invite-signature-row {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .invite-signature-label {
+    color: var(--adc-text-muted);
+  }
+
+  .invite-signature-value {
+    margin: 0;
+    color: var(--adc-text-secondary);
+  }
+
+  @media (min-width: 1024px) {
+    .invite-signature {
+      align-self: end;
+      margin-top: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

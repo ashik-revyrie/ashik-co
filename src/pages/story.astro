@@ -13,6 +13,19 @@ import Chapter from '../components/Chapter.astro';
 import Conviction from '../components/Conviction.astro';
 import Icon from '../components/Icon.astro';
 import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
+
+/* The chapter index (VIS-03) reuses the chapter markers verbatim — the
+   number is already carried by the position marker above it, so only the
+   title half is shown, in the quiet lowercase mono register the ledger
+   labels use. No new copy is invented for the rail. */
+const chapterIndex = chapters.map((ch, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  return {
+    n,
+    href: `#ch-${n}`,
+    title: ch.marker.replace(/^CH\.\s*\d+\s*[—–-]\s*/i, '').toLowerCase(),
+  };
+});
 ---
 
 <Base
@@ -24,11 +37,33 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
 >
   <PageIntro heading="The story" intro={storyIntro} />
 
-  <div class="story-chapters container">
-    <p class="mono chapter-pos" aria-hidden="true" data-chapter-pos>
-      ch. 01 / {String(chapters.length).padStart(2, '0')}
-    </p>
-    <div class="chapters-list">
+  <div class="story-chapters container spread">
+    {/* The secondary field (VIS-03): the position marker that was
+        already here, and beneath it the index it was implying — five
+        real chapter titles, the current one lit by the same observer
+        that drives the marker. Sticky as a unit on desktop; below
+        1024px the index is gone and the marker keeps its own sticky
+        block-flow behaviour, unchanged (VIS-04). */}
+    <div class="chapter-rail spread-aside">
+      <p class="mono chapter-pos" aria-hidden="true" data-chapter-pos>
+        ch. 01 / {String(chapters.length).padStart(2, '0')}
+      </p>
+      <nav class="chapter-index" aria-label="Chapters">
+        <ol class="chapter-index-list">
+          {
+            chapterIndex.map((ch) => (
+              <li class="chapter-index-item">
+                <a class="mono chapter-index-link" href={ch.href} data-chapter-link={ch.n}>
+                  <span class="chapter-index-n" aria-hidden="true">{ch.n}</span>
+                  <span class="chapter-index-title">{ch.title}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+    <div class="chapters-list spread-main">
       <h2 class="sr-only">The chapters</h2>
       {
         chapters.map((ch, i) => (
@@ -111,25 +146,73 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
     display: none; /* it is driven by script; without one it would lie */
   }
 
-  @media (min-width: 1024px) {
-    .story-chapters {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 160px;
-      column-gap: var(--space-6);
-    }
+  /* Below 1024px the rail is not a rail: the marker keeps its own sticky
+     block-flow behaviour at the top of the viewport (VIS-04) and the
+     index is absent — the chapter headings are already in flow, so a
+     jump list there would be chrome the page doesn't need. */
+  .chapter-index {
+    display: none;
+  }
 
-    .chapters-list {
-      grid-column: 1;
-      grid-row: 1;
+  /* ---- Desktop: the secondary field (VIS-03).
+     Columns come from `.spread` (base.css) — the prose takes the first
+     10 of the shared 12, the field the last 2 (--rail-width), the same
+     vertical the ledger labels on /now and /work sit on. The whole rail
+     sticks as one unit, so the marker's stick is unchanged and the index
+     travels with it; `.chapter-pos` hands its own sticky over to the
+     parent rather than nesting two. ---- */
+  @media (min-width: 1024px) {
+    .chapter-rail {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-5));
     }
 
     .chapter-pos {
-      grid-column: 2;
-      grid-row: 1;
-      align-self: start;
-      justify-self: end;
-      top: calc(var(--header-h) + var(--space-5));
+      position: static;
       background: transparent;
+    }
+
+    .chapter-index {
+      display: block;
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--adc-border);
+    }
+
+    .chapter-index-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .chapter-index-link {
+      display: grid;
+      grid-template-columns: 2ch minmax(0, 1fr);
+      gap: 0.75ch;
+      color: var(--adc-text-muted);
+      text-decoration: none;
+      transition: color var(--dur-instant) var(--ease-ignite);
+    }
+
+    .chapter-index-n {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter-index-link:hover,
+    .chapter-index-link:focus-visible {
+      color: var(--adc-text-secondary);
+    }
+
+    /* The chapter you're in, lit by the same observer that drives the
+       marker above — one source of truth for "where am I". */
+    .chapter-index-link[aria-current='true'] {
+      color: var(--adc-text-primary);
+    }
+
+    .chapter-index-link[aria-current='true'] .chapter-index-n {
+      color: var(--adc-ember-text);
     }
   }
 
@@ -149,7 +232,8 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chapter-pos {
+    .chapter-pos,
+    .chapter-index-link {
       transition: none;
     }
   }
@@ -162,6 +246,9 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
   const pos = document.querySelector<HTMLElement>('[data-chapter-pos]');
   const chapterEls = document.querySelectorAll<HTMLElement>('[data-chapter]');
   const total = String(chapterEls.length).padStart(2, '0');
+  // The desktop chapter index (VIS-03) reads the same observer as the
+  // marker: one source of truth for "where am I", no second listener.
+  const indexLinks = document.querySelectorAll<HTMLElement>('[data-chapter-link]');
 
   if (pos && chapterEls.length) {
     // A chapter is "current" while it spans the viewport midline.
@@ -172,6 +259,10 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
             const n = String(entry.target.getAttribute('data-chapter')).padStart(2, '0');
             pos.textContent = `ch. ${n} / ${total}`;
             pos.classList.add('is-visible');
+            indexLinks.forEach((link) => {
+              if (link.dataset.chapterLink === n) link.setAttribute('aria-current', 'true');
+              else link.removeAttribute('aria-current');
+            });
           }
         }
       },
@@ -185,7 +276,10 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
     if (philosophy) {
       new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) pos.classList.remove('is-visible');
+          if (entry.isIntersecting) {
+            pos.classList.remove('is-visible');
+            indexLinks.forEach((link) => link.removeAttribute('aria-current'));
+          }
         },
         { rootMargin: '-40% 0px -40% 0px' }
       ).observe(philosophy);
