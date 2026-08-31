@@ -257,7 +257,9 @@ function buildCarMesh() {
   const staged = [];
   buildCar((A, B, opts) => staged.push([A, B, opts]), palette);
   staged.forEach(([A, B, opts], i) => {
-    lines.push(A, B, { ...opts, order: i / Math.max(1, staged.length - 1) });
+    // `order` is the draw-on sequence for structure — but sparks (kind
+    // 6) carry their own seed in that slot, so an explicit order wins.
+    lines.push(A, B, { ...opts, order: opts.order ?? i / Math.max(1, staged.length - 1) });
   });
   const panels = surfaceWriter();
   buildCarPanels(panels, palette);
@@ -285,7 +287,7 @@ new MutationObserver(() => {
    animation frame instead of up to a cadence-tick later. Scrolling
    itself is still never touched. ---- */
 const scroll = { y: window.scrollY, smoothY: window.scrollY, heat: 0, progress: 0 };
-const override = { p: null, heat: null, cam: null }; // debug handle only, see bottom of file
+const override = { p: null, heat: null }; // debug handle only, see bottom of file
 
 window.addEventListener('scroll', wake, { passive: true });
 
@@ -464,6 +466,18 @@ ticker.add((rawDt) => {
     look = add(look, scale(right, -3.1 * chase + 1.6 * wSummit));
   }
 
+  // Narrow screens have no reading column to dodge sideways into — the
+  // Say Hi copy spans the full frame width, so the parked reveal sits
+  // the car directly behind the "building something?" line no matter
+  // how it's panned. A vertical camera tilt was tried here to drop the
+  // car down-frame instead, but its on-screen effect is FOV-and-aspect
+  // dependent in a way that isn't safe to hand-tune: it clipped the car
+  // against the footer on some real narrow windows and pushed it fully
+  // out of frame on others. Reverted — see ApexScene.astro's mobile
+  // scrim, which now carries this beat's legibility fix instead, since
+  // dimming the (already-guarded) opaque panels can only ever make the
+  // car fainter, never mis-framed or cut off.
+
   if (finePointer && !reducedMotion) {
     eye = add(eye, add(scale(right, pointer.sx * 0.7), [0, -pointer.sy * 0.35, 0]));
     look = add(look, scale(right, pointer.sx * 1.1));
@@ -481,9 +495,6 @@ ticker.add((rawDt) => {
   // the car draws on.
   if (intro > 0.001) {
     eye = add(at.pos, scale(sub(eye, at.pos), 1 + intro * 0.5));
-  }
-  if (override.cam != null) {
-    eye = add(at.pos, scale(sub(eye, at.pos), override.cam));
   }
 
   const camUp = norm(add(UP, scale(right, bank * 0.4)));
@@ -635,10 +646,6 @@ window.__apex = Object.freeze({
   },
   heat(v) {
     override.heat = v == null ? null : clamp(v, 0, 1);
-    wake();
-  },
-  cam(v) {
-    override.cam = v;
     wake();
   },
   /** Drives the loop by hand for headless verification — every stepped

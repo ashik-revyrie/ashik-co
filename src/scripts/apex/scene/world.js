@@ -9,7 +9,7 @@
  * fixture, a reflection, or the car itself.
  *
  * For world lines, `order` carries path distance (the tunnel-fixture
- * pulse rides it). Speed streaks (kind 2) stay camera-space.
+ * pulse rides it).
  */
 
 import { add, scale, cross as cross3, norm } from '../engine/mat.js';
@@ -321,26 +321,15 @@ export function buildWorld(push, roadSurf, wallSurf, haze, path, fractions, pale
     }
   }
 
-  /* ============ Speed streaks (kind 2, camera space) ============
-     The throttle made visible — they exist in both times of day, but
-     they're a different phenomenon in each: at night, streaking lights
-     past the lens; by day, the air itself smearing, so they're drawn
-     dark against the bright sky rather than glowing over it. */
-  {
-    const streakA = palette.world.streak;
-    const streakB = palette.world.streakAlt;
-    const streakGlow = palette.world.streakGlow;
-    for (let i = 0; i < 44; i++) {
-      const ang = rand() * Math.PI * 2;
-      const rad = 3.2 + rand() * 6.5;
-      const x = Math.cos(ang) * rad;
-      const y = Math.sin(ang) * rad * 0.7 + 1.2;
-      const z = -rand() * 55;
-      const lenZ = 2.5 + rand() * 5.0;
-      const color = rand() > 0.5 ? streakA : streakB;
-      push([x, y, z], [0, 0, -lenZ], { color, width: 1.4, glow: streakGlow, kind: 2, order: 0 });
-    }
-  }
+  /* ============ Speed streaks: removed (VIS-15) ============
+     The throttle used to be made visible by 44 identical camera-space
+     strokes scattered in a ring around the lens. Anchored to nothing,
+     tapered by nothing, and by day drawn as dark grey hairlines over
+     cream, they read as scratches on a scanned photograph rather than
+     as speed — and being camera-space, they crossed the reading column
+     more than anything else in the scene. The throttle is now carried
+     by sparks thrown off the car's own driven wheels: see
+     buildCarSparks in scene/car.js and kind 6 in scene/scene.js. */
 
   /* ============ The city haze — air above the lights ============ */
   {

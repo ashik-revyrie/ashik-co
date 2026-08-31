@@ -57,10 +57,6 @@ export const NIGHT = {
     fixture: [1.0, 0.72, 0.42],
     haze: [0.55, 0.26, 0.11],
     ridge: [0.3, 0.075, 0.05],
-    // Speed streaks: at night they're passing lights, so they glow.
-    streak: [1.0, 0.7, 0.37],
-    streakAlt: [1.0, 0.56, 0.3],
-    streakGlow: 0.4,
   },
   points: { stars: true, city: true, embers: true },
 };
@@ -71,8 +67,9 @@ export const NIGHT = {
 // that the road (real mid-gray asphalt with white paint) sits ON, not
 // floats over; the car is the one dark ink object, traced with the
 // Daylight ember. Night-only vocabulary (underglow, light trails,
-// speed streaks, stars) simply doesn't exist here — see the
-// `mode === 'day'` gates in car.js / world.js / scene.js.
+// stars) simply doesn't exist here — see the `mode === 'day'` gates in
+// car.js / world.js / scene.js. Sparks DO exist by day, warm rather
+// than grey (buildCarSparks in car.js) — see VIS-15.
 export const DAYLIGHT = {
   mode: 'day',
   clearColor: [0.58, 0.7, 0.88],
@@ -116,11 +113,6 @@ export const DAYLIGHT = {
     fixture: [0.86, 0.62, 0.3],
     haze: [0.97, 0.9, 0.78],
     ridge: [0.58, 0.64, 0.75], // aerial-perspective blue-gray hills
-    // By day the streaks are smeared air, not light: dark strokes that
-    // darken the sky they cross (glow 0 — glow would only pale them).
-    streak: [0.33, 0.3, 0.28],
-    streakAlt: [0.46, 0.29, 0.2],
-    streakGlow: 0,
   },
   points: { stars: false, city: false, embers: false },
 };

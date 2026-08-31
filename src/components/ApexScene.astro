@@ -46,9 +46,21 @@
   .apex-fallback {
     position: absolute;
     inset: 0;
+    /* heat/ember stops are color-mix()'d from the tokens (not raw rgba)
+       so a palette change propagates here automatically. The blue-sky
+       and highlight stops below have no matching token — they're
+       fallback-only design values, left as literals on purpose. */
     background:
-      radial-gradient(140vmax 70vmax at 50% 118%, rgba(155, 35, 24, 0.16), transparent 62%),
-      radial-gradient(60vmax 34vmax at 72% 108%, rgba(255, 107, 43, 0.1), transparent 65%),
+      radial-gradient(
+        140vmax 70vmax at 50% 118%,
+        color-mix(in srgb, var(--adc-heat) 16%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        60vmax 34vmax at 72% 108%,
+        color-mix(in srgb, var(--adc-ember) 10%, transparent),
+        transparent 65%
+      ),
       var(--adc-bg-base);
   }
 
@@ -57,7 +69,11 @@
   :global([data-theme='daylight']) .apex-fallback {
     background:
       linear-gradient(rgba(148, 178, 224, 0.35), transparent 55%),
-      radial-gradient(140vmax 70vmax at 50% 118%, rgba(224, 86, 22, 0.12), transparent 62%),
+      radial-gradient(
+        140vmax 70vmax at 50% 118%,
+        color-mix(in srgb, var(--adc-ember) 12%, transparent),
+        transparent 62%
+      ),
       radial-gradient(60vmax 34vmax at 72% 108%, rgba(255, 178, 120, 0.14), transparent 65%),
       var(--adc-bg-base);
   }
@@ -129,24 +145,38 @@
       opacity: 0.82;
     }
 
+    /* The parked reveal (Say Hi, the page's final beat) is the one
+       place the car sits large, static, and directly behind body copy
+       for its whole dwell — everywhere else it's small and cruising
+       past. A camera trick to relocate it out from under the text was
+       tried and reverted (see main.js): its on-screen effect swings
+       with FOV/aspect in a way that isn't safe to hand-tune, and it
+       clipped the car against the footer on some real narrow windows.
+       So instead the scrim itself gets stronger exactly as the page
+       nears that beat, riding the same --scroll-p progress base.css
+       already drives the drift layer with. Ramped over the final 18%
+       of scroll only, so every earlier beat — where the car is small
+       and in motion — keeps its normal scrim. */
     .apex-scrim {
+      --say-hi: max(0, calc((var(--scroll-p, 0) - 0.82) / 0.18));
       background:
         linear-gradient(
           100deg,
-          color-mix(in srgb, var(--adc-bg-base) 46%, transparent) 0%,
+          color-mix(in srgb, var(--adc-bg-base) calc(46% + var(--say-hi) * 38%), transparent) 0%,
           transparent 72%
         ),
-        color-mix(in srgb, var(--adc-bg-base) 46%, transparent);
+        color-mix(in srgb, var(--adc-bg-base) calc(46% + var(--say-hi) * 38%), transparent);
     }
 
     :global([data-theme='daylight']) .apex-scrim {
+      --say-hi: max(0, calc((var(--scroll-p, 0) - 0.82) / 0.18));
       background:
         linear-gradient(
           100deg,
-          color-mix(in srgb, var(--adc-bg-base) 55%, transparent) 0%,
+          color-mix(in srgb, var(--adc-bg-base) calc(55% + var(--say-hi) * 33%), transparent) 0%,
           transparent 72%
         ),
-        color-mix(in srgb, var(--adc-bg-base) 55%, transparent);
+        color-mix(in srgb, var(--adc-bg-base) calc(55% + var(--say-hi) * 33%), transparent);
     }
   }
 

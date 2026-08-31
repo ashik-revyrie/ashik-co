@@ -12,9 +12,11 @@
  *               embers). Depth-tested against the surfaces, no write.
  *
  * Line segment kinds:
- *   0 static   1 fixture pulse   2 camera-space streak (speed)
- *   3 tail-light trail (stretches)   4 scissor door   5 retroreflective
+ *   0 static   1 fixture pulse   3 tail-light trail (stretches)
+ *   4 scissor door   5 retroreflective
  *   6 spark (car-space, emitted from the rear contact patch)
+ *   (2 was the camera-space speed streak, retired with VIS-15 — the
+ *    throttle is carried by the sparks now.)
  *   (5 = lane markers/posts that flare as the headlights reach them —
  *    the single most "real night road" cue there is.)
  *
@@ -324,12 +326,10 @@ attribute float aKind;
 attribute float aOrder;
 
 uniform mat4 uMVP;
-uniform mat4 uProj;
 uniform vec2 uViewport;
 uniform float uPxRatio;
 uniform float uTime;
 uniform float uSpeed;
-uniform float uDist;
 uniform float uDraw;
 uniform float uDoor;
 uniform float uFog;
@@ -351,7 +351,7 @@ void main() {
   vec3 A = aA;
   vec3 B = aB;
   float mul = 1.0;
-  float taper = 1.0;
+  float taper = 0.0;      // 1 = ramp brightness and width head → tail
   float widthScale = 1.0;
 
   // -- kind 4: scissor door (car space; hinge at the door's front top).
@@ -372,13 +372,6 @@ void main() {
     A.x = tail + (A.x - tail) * f;
     B.x = tail + (B.x - tail) * f;
     mul *= clamp(0.22 + uSpeed * 1.5, 0.0, 1.0);
-  }
-
-  // -- kind 2: camera-space streaks; B is an OFFSET from A.
-  if (aKind == 2.0) {
-    A.z = mod(A.z - uDist * 0.9, 58.0) - 56.0;
-    B = A + B * (0.6 + uSpeed * 2.2);
-    mul *= clamp(uSpeed * 1.5 - 0.03, 0.0, 1.0);
   }
 
   // -- kind 1: fixture pulse — light runs through the tunnel strips.
@@ -410,23 +403,23 @@ void main() {
     float rate = (0.55 + h1 * 0.75) * (0.45 + uSpeed * 2.6);
     float f = fract(seed * 7.31 + uTime * rate);
 
-    vec3 grav = vec3(0.0, -1.35, 0.0);
+    vec3 grav = vec3(0.0, -0.85, 0.0);
     vec3 vel = B; // launch velocity, car space
     vec3 head = A + vel * f + grav * f * f;
     vec3 dir = normalize(vel + 2.0 * grav * f);
 
     // Length: a function of the spark's own energy and the car's speed,
     // never a constant. Slower sparks are stubbier.
-    float len = (0.10 + h2 * 0.16) * (0.45 + uSpeed * 2.1);
+    float len = (0.16 + h2 * 0.3) * (0.4 + uSpeed * 1.9);
     A = head;
     B = head - dir * len;
 
     // Fade in fast, burn out long — plus per-spark brightness variance.
-    float life = smoothstep(0.0, 0.10, f) * (1.0 - smoothstep(0.35, 1.0, f));
-    mul *= life * (0.45 + h3 * 0.55) * clamp(uSpeed * 2.4 - 0.02, 0.0, 1.0);
+    float life = smoothstep(0.0, 0.07, f) * (1.0 - smoothstep(0.4, 1.0, f));
+    mul *= life * (0.5 + h3 * 0.6) * clamp(uSpeed * 2.4 - 0.02, 0.0, 1.0);
 
-    taper = 0.0;                      // FS ramps head → tail
-    widthScale = 0.62 + h2 * 0.75;    // no two sparks the same weight
+    taper = 1.0;                      // a spark is bright and fat at the
+    widthScale = 0.62 + h2 * 0.75;    // head, thin and dim at the tail
   }
 
   // -- draw-on: the car assembles from light (world passes uDraw=2).
@@ -436,9 +429,8 @@ void main() {
     mul *= aKind == 6.0 ? smoothstep(0.88, 1.0, uDraw) : smoothstep(aOrder - 0.06, aOrder, uDraw);
   }
 
-  bool cam = aKind == 2.0;
-  vec4 ca = cam ? uProj * vec4(A, 1.0) : uMVP * vec4(A, 1.0);
-  vec4 cb = cam ? uProj * vec4(B, 1.0) : uMVP * vec4(B, 1.0);
+  vec4 ca = uMVP * vec4(A, 1.0);
+  vec4 cb = uMVP * vec4(B, 1.0);
 
   if (ca.w < 0.05 || cb.w < 0.05) {
     gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
@@ -457,14 +449,14 @@ void main() {
   vec2 nrm = vec2(-dir.y, dir.x);
 
   // Sparks narrow toward the tail; everything else keeps a constant width.
-  float w = aWidth * uPxRatio * widthScale * mix(1.0, mix(1.0, 0.22, aEnd), 1.0 - taper);
+  float w = aWidth * uPxRatio * widthScale * mix(1.0, mix(1.0, 0.22, aEnd), taper);
   vec4 base = mix(ca, cb, aEnd);
   vec2 px = mix(sa, sb, aEnd) + nrm * w * aSide + dir * w * (aEnd * 2.0 - 1.0) * 0.5;
 
   gl_Position = vec4(px / (uViewport * 0.5) * base.w, base.z, base.w);
 
   vSide = aSide;
-  vTaper = mix(1.0 - aEnd * 0.88, 1.0, taper);
+  vTaper = mix(1.0, 1.0 - aEnd * 0.88, taper);
   vColor = aColor * (1.0 + aGlow * 1.6);
   // Distance fog + a near-camera fade (a line passing under the eye
   // would otherwise burn across the frame).
@@ -695,12 +687,12 @@ export function createScene(canvas) {
   const skyProg = createProgram(gl, SKY_VS, SKY_FS);
 
   const lineU = uniforms(gl, lineProg, [
-    'uMVP', 'uProj', 'uViewport', 'uPxRatio', 'uTime', 'uSpeed',
-    'uDist', 'uDraw', 'uDoor', 'uFog', 'uHinge', 'uBright', 'uCarPos',
-    'uLineBoost', 'uNight', 'uGuard', 'uGuardMin',
+    'uMVP', 'uViewport', 'uPxRatio', 'uTime', 'uSpeed',
+    'uDraw', 'uDoor', 'uFog', 'uHinge', 'uBright', 'uCarPos',
+    'uLineBoost', 'uNight', 'uGuard', 'uGuardMin', 'uGuardVp',
   ]);
   const pointU = uniforms(gl, pointProg, [
-    'uMVP', 'uPxRatio', 'uTime', 'uHeat', 'uBright', 'uViewport', 'uGuard', 'uGuardMin',
+    'uMVP', 'uPxRatio', 'uTime', 'uHeat', 'uBright', 'uGuard', 'uGuardMin', 'uGuardVp',
   ]);
   const surfU = uniforms(gl, surfProg, [
     'uMVP', 'uCarPos', 'uCarFwd', 'uSelf', 'uSpeckle', 'uFade', 'uFog', 'uHeat',
@@ -764,9 +756,9 @@ export function createScene(canvas) {
     },
 
     /**
-     * state: { proj, viewProj, carMVP, camFwd, camRight, camUp,
+     * state: { viewProj, carMVP, camFwd, camRight, camUp,
      *          tanHalf: [x,y], cityDir, carWorldPos, carWorldFwd,
-     *          time, heat, dist, draw, door, bright, fog, palette,
+     *          time, heat, draw, door, bright, fog, palette,
      *          guard: [edge, falloff, tilt], guardWorld, guardCar,
      *          guardPoints }
      * palette (see scene/palette.js) carries every color plus `mode`
@@ -875,7 +867,7 @@ export function createScene(canvas) {
       gl.uniform1f(pointU.uTime, state.time);
       gl.uniform1f(pointU.uHeat, state.heat);
       gl.uniform1f(pointU.uBright, state.bright);
-      gl.uniform2f(pointU.uViewport, vw, vh);
+      gl.uniform2f(pointU.uGuardVp, vw, vh);
       gl.uniform3f(pointU.uGuard, guard[0], guard[1], guard[2]);
       gl.uniform1f(pointU.uGuardMin, state.guardPoints ?? 1);
       if (pointMesh) {
@@ -888,7 +880,6 @@ export function createScene(canvas) {
       gl.uniform1f(lineU.uPxRatio, pxRatio);
       gl.uniform1f(lineU.uTime, state.time);
       gl.uniform1f(lineU.uSpeed, state.heat);
-      gl.uniform1f(lineU.uDist, state.dist);
       gl.uniform1f(lineU.uDoor, state.door);
       gl.uniform1f(lineU.uFog, state.fog);
       gl.uniform2f(lineU.uHinge, DOOR_HINGE[0], DOOR_HINGE[1]);
@@ -896,8 +887,8 @@ export function createScene(canvas) {
       gl.uniform1f(lineU.uLineBoost, pal.lineBoost);
       gl.uniform1f(lineU.uNight, pal.night);
       gl.uniform3fv(lineU.uCarPos, state.carWorldPos);
-      gl.uniformMatrix4fv(lineU.uProj, false, state.proj);
       gl.uniform3f(lineU.uGuard, guard[0], guard[1], guard[2]);
+      gl.uniform2f(lineU.uGuardVp, vw, vh);
 
       if (worldMesh) {
         gl.uniformMatrix4fv(lineU.uMVP, false, state.viewProj);
