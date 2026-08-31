@@ -13,7 +13,7 @@ import NowRow from '../components/NowRow.astro';
 import FuelCard from '../components/FuelCard.astro';
 import Conviction from '../components/Conviction.astro';
 import Icon from '../components/Icon.astro';
-import { site, now, homeConviction, fuel } from '../data/site';
+import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
 ---
 
 <Base title={site.title} description={site.description}>
@@ -32,33 +32,35 @@ import { site, now, homeConviction, fuel } from '../data/site';
           <p class="mono kicker hero-eyebrow">Ashik Dinesh Chembra</p>
           <h1 class="display-xl" id="hero-heading">
             <span class="hero-line-mask"
-              ><span class="hero-line">I build AI products.</span></span
+              ><span class="hero-line"
+                >I spent my career figuring out what’s worth building.</span
+              ></span
             >
             <span class="hero-line-mask"
-              ><span class="hero-line hero-line-ember"
-                >Next: AI companies.</span
+              ><span class="hero-line hero-line-ember">Now I build it.</span
               ></span
             >
           </h1>
           <p class="body-lg hero-sub">
-            Lead Business Analyst by title. Product builder by practice.
-            Currently building <strong>FinTrack</strong> — a personal financial
-            operating system — on the way to founding something of my own.
+            Lead Business Analyst by title. Product builder by practice - AI is
+            what closed the gap. Currently building <strong>FinTrack</strong>, a
+            personal financial operating system, on the way to founding
+            something of my own.
           </p>
           <div class="hero-ctas">
-            <ButtonLink href="/now/" variant="primary" arrow magnetic>
+            <ButtonLink href="/now/" variant="primary" magnetic>
               What I'm doing now
             </ButtonLink>
             <ButtonLink href="/contact/" variant="ghost">Say hi</ButtonLink>
           </div>
         </div>
-        <p class="mono hero-cue" data-scroll-cue>scroll — there's a story</p>
+        <p class="mono hero-cue" data-scroll-cue>scroll - there's a story</p>
       </div>
     </div>
   </section>
 
   <!-- Beat 2 — Orientation: three peer facts, deliberately flat. -->
-  <Section kicker="01 — WHO" labelledBy="who-heading" pin>
+  <Section kicker="01 - WHO" labelledBy="who-heading" pin>
     <h2 class="sr-only" id="who-heading">Who</h2>
     <div class="who-lines">
       <p class="t-h1 who-line" data-reveal style="--stagger: 0">
@@ -81,7 +83,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
   <!-- Beat 3 — Resonance: one conviction, the trailer pick. The key
        phrase takes the gradient as your own scroll drives the light
        across it — once, one-way. -->
-  <Section kicker="02 — WHAT I BELIEVE" labelledBy="believe-heading" pin>
+  <Section kicker="02 - WHAT I BELIEVE" labelledBy="believe-heading" pin>
     <h2 class="sr-only" id="believe-heading">What I believe</h2>
     <Conviction conviction={homeConviction} />
     <p class="beat-more" slot="more" data-reveal style="--stagger: 2">
@@ -91,20 +93,22 @@ import { site, now, homeConviction, fuel } from '../data/site';
     </p>
   </Section>
 
-  <!-- Beat 4 — Proof: the plainest thing on the page, by design. -->
-  <Section kicker="03 — NOW" labelledBy="now-heading" pin>
+  <!-- Beat 4 — Proof: a display headline (the /now intro, verbatim)
+       stating the premise, then the ledger stays plain by design. -->
+  <Section kicker="03 - NOW" labelledBy="now-heading" pin>
     <h2 class="sr-only" id="now-heading">Now</h2>
-    <p class="mono now-stamp" data-reveal>
+    <p class="t-h1 now-headline" data-reveal>{nowIntro}</p>
+    <p class="mono now-stamp" data-reveal style="--stagger: 1">
       <time datetime={now.code}>{now.stamp}</time>
     </p>
     <ul class="now-list" role="list">
       {
         now.entries.map((entry, i) => (
-          <NowRow category={entry.category} text={entry.text} stagger={i + 1} />
+          <NowRow category={entry.category} text={entry.text} stagger={i + 2} />
         ))
       }
     </ul>
-    <p class="beat-more" slot="more" data-reveal style="--stagger: 4">
+    <p class="beat-more" slot="more" data-reveal style="--stagger: 5">
       <a class="link-quiet" href="/now/"
         >the full ledger<Icon name="arrow-right" size={14} /></a
       >
@@ -112,7 +116,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
   </Section>
 
   <!-- Beat 5 — Warmth: taste as personality, three equal cards. -->
-  <Section kicker="04 — FUEL" labelledBy="fuel-heading" pin>
+  <Section kicker="04 - FUEL" labelledBy="fuel-heading" pin>
     <h2 class="sr-only" id="fuel-heading">Fuel</h2>
     <div class="fuel-grid">
       {
@@ -135,7 +139,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
   </Section>
 
   <!-- Beat 6 — Invitation: the email is the CTA; the drift settles here. -->
-  <Section kicker="05 — SAY HI" labelledBy="hi-heading" class="invite" pin>
+  <Section kicker="05 - SAY HI" labelledBy="hi-heading" class="invite" pin>
     <h2 class="sr-only" id="hi-heading">Say hi</h2>
     <p class="display invite-line" data-reveal>
       The best time to know a founder is before the company exists.
@@ -146,14 +150,22 @@ import { site, now, homeConviction, fuel } from '../data/site';
     <p class="mono invite-daylight" data-reveal style="--stagger: 1">
       <button class="daylight-invite" type="button" data-theme-toggle>
         <span class="daylight-invite-label">try daylight</span>
-      </button>
+      </button><!--
+      VIS-16: the note says what the switch actually does. Daylight is a
+      different hour of the same world — the scene re-lights, the accent
+      gains pigment — not an inverted palette. It sits OUTSIDE the button
+      so the accessible name stays the short action ("try daylight"), and
+      it stays quiet mono metadata: an aside, never a second CTA.
+    --><span class="daylight-invite-note">
+        - the scene re-lights, not just the colours</span
+      >
     </p>
     <p class="invite-email-wrap" data-reveal style="--stagger: 2">
       <a class="display invite-email" href={`mailto:${site.email}`}
         >{site.email}</a
       >
     </p>
-    <p class="mono invite-nudge" data-reveal style="--stagger: 3">
+    <p class="invite-nudge" data-reveal style="--stagger: 3">
       Building something? Hiring someone? Disagree with a conviction? All good
       reasons.
     </p>
@@ -218,7 +230,41 @@ import { site, now, homeConviction, fuel } from '../data/site';
   }
 
   .hero-copy .display-xl {
+    position: relative;
+    isolation: isolate; /* keeps the ::before's z-index: -1 (below) scoped
+      to this element, not the page's own stacking order */
     max-width: 11em; /* statements, not paragraphs — wraps by word only */
+  }
+
+  /* A11Y-01: Daylight's paler drive can put a mid-tone patch of road or
+     car body directly behind the headline at a luminance close enough to
+     the ember accent's own to collapse contrast toward 1:1 — measured as
+     low as 1.0:1, well under large text's 3:1 floor, because ApexScene's
+     page-wide reading scrim is tuned for the narrower body copy in the
+     beats below, not this display-xl headline. The car is also mid-drive
+     here, so the risk isn't fixed to one spot — it can appear anywhere
+     under the line as the scene animates. Rather than reworking the
+     shared scrim (which would dim the drive behind every beat) or
+     retuning the ember token itself, this adds one hero-scoped reading
+     pool sized and centered on the headline's own box (11em cap, so it
+     tracks the real text at every breakpoint with no fixed values) and
+     feathered on all sides like the site's other light pools (art-key,
+     drift-key) rather than a hard-edged panel. Night already clears 3:1
+     here, so it's untouched. */
+  :global([data-theme='daylight']) .hero-copy .display-xl::before {
+    content: '';
+    position: absolute;
+    inset: -8% -8% -20% -8%; /* less overshoot above, so the pool doesn't
+      reach up into the eyebrow line */
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      farthest-corner at 50% 50%,
+      color-mix(in srgb, var(--adc-bg-base) 97%, transparent) 0%,
+      color-mix(in srgb, var(--adc-bg-base) 97%, transparent) 76%,
+      color-mix(in srgb, var(--adc-bg-base) 78%, transparent) 90%,
+      transparent 100%
+    );
   }
 
   /* Each headline line rises out of its own clip — type emerging from
@@ -333,7 +379,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
   .hero-cue {
     position: absolute;
     bottom: max(var(--space-5), env(safe-area-inset-bottom));
-    left: var(--page-margin);
+    left: var(--layout-gutter);
     color: var(--adc-text-muted);
     transition: opacity var(--dur-base) var(--ease-settle);
   }
@@ -367,12 +413,18 @@ import { site, now, homeConviction, fuel } from '../data/site';
   }
 
   /* ============ Beat 4 — Proof ============ */
-  /* UX-13: "Now" has no display-size statement — it's a ledger, by
-     design (NowRow.astro). The dated stamp is the closest thing this
-     beat has to a headline, so it carries the scan-anchor role: still
-     mono (the logbook voice, not a display font), but sized and
-     weighted to read as this beat's waypoint rather than another small
-     mono label sitting next to the kicker. */
+  /* AUDIT-04 VIS-05: "Now" was the only beat with no display-level
+     headline — kicker straight into mono rows read as terminal output.
+     The headline reuses the /now page's own intro line verbatim (no new
+     copy), set in the same t-h1 voice Beat 2's statements use. The dated
+     stamp stays mono underneath it — a stamp, not a headline. */
+  .now-headline {
+    color: var(--adc-text-primary);
+    font-weight: var(--weight-display);
+    max-width: 26ch;
+    margin-bottom: var(--space-6);
+  }
+
   .now-stamp {
     font-size: var(--text-h2);
     font-weight: var(--weight-heading);
@@ -384,26 +436,32 @@ import { site, now, homeConviction, fuel } from '../data/site';
     list-style: none;
     padding: 0;
     margin-top: var(--space-4);
-    max-width: 70ch;
+    max-width: var(--measure-ledger);
     border-top: 1px solid var(--adc-border);
   }
 
   /* ============ Beat 5 — Warmth ============ */
+  /* Same card grid as /fuel — 4 of the 12 shared columns per card, gap
+     on --grid-gap, so the strip's card edges land on the site's
+     verticals (VIS-04). */
   .fuel-grid {
     display: grid;
     gap: var(--space-4);
+    /* Cards size to their own content (VIS-10) — see /fuel for why this
+       isn't stretched to equal height. */
+    align-items: start;
   }
 
   @media (min-width: 640px) {
     .fuel-grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-5);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--grid-gap);
     }
   }
 
   /* ============ Beat 6 — Invitation ============ */
   .invite-line {
-    max-width: 18ch;
+    max-width: var(--measure-statement);
     color: var(--adc-text-primary);
   }
 
@@ -432,7 +490,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
   .invite-nudge {
     margin-top: var(--space-6);
     color: var(--adc-text-muted);
-    max-width: 52ch;
+    max-width: var(--measure-note);
   }
 
   /* The quiet matchstick (EXPERIENCE §0.4) — an invitation, not a demand. */
@@ -463,6 +521,12 @@ import { site, now, homeConviction, fuel } from '../data/site';
   .daylight-invite:hover,
   .daylight-invite:focus-visible {
     color: var(--adc-text-primary);
+  }
+
+  /* The note trails the invitation at the same muted weight — no
+     underline, so the actionable half stays visually distinct. */
+  .daylight-invite-note {
+    color: var(--adc-text-muted);
   }
 
   @media (prefers-reduced-motion: reduce) {
