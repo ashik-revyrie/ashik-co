@@ -36,20 +36,40 @@ export function buildDrivePath(fractions) {
   };
 
   // Per-zone shaping: [turn (rad), climb (units), wobble (rad)]
+  // Zone 05 is a true plateau (climb 0): the drive ends with the car
+  // parked on level ground. It used to carry a residual climb of 4,
+  // which left the road still rising through the final beat — the
+  // summit camera sits ~8 units ahead of the car, so it ended up
+  // uphill looking back down and the crest between them shaved off the
+  // car's lower body (measured sight-line clearance: 0.13 units, i.e.
+  // grazing, and actually occluding once the camera pan and pointer
+  // parallax move the eye).
   const SHAPE = [
     { turn: 0, climb: 0, wobble: 0 },      // 00 grid
     { turn: 0, climb: 0, wobble: 0.05 },   // 01 straight (a breath of life)
     { turn: -0.55, climb: 0, wobble: 0 },  // 02 tunnel — gentle left sweep
     { turn: 1.85, climb: 0, wobble: 0 },   // 03 THE CORNER — hard right
     { turn: 0.35, climb: 30, wobble: 0.12 }, // 04 climb
-    { turn: 0, climb: 4, wobble: 0 },      // 05 plateau
+    { turn: 0, climb: 0, wobble: 0 },      // 05 plateau — dead level
   ];
+
+  /* Grade profile across a climbing zone: a half-sine, so the road
+     eases into the grade and back out of it, reaching zero slope at
+     both ends. The previous profile (0.4 + 0.6·sin) never fell below
+     40% of grade, so the climb was still rising as it handed off to the
+     plateau and crested right where the car parks. Normalized per zone
+     (see `gradeTotal`) so the zone still gains exactly `climb` units. */
+  const grade = (t) => Math.sin(t * Math.PI);
 
   emit();
   for (let zone = 0; zone < 6; zone++) {
     const zoneLen = (fractions[zone + 1] - fractions[zone]) * PATH_LEN;
     const shape = SHAPE[zone];
     const steps = Math.max(2, Math.round(zoneLen / 14));
+    // Sum of the grade weights, so the normalized profile below still
+    // delivers exactly `climb` units of rise over the zone.
+    let gradeTotal = 0;
+    for (let i = 1; i <= steps; i++) gradeTotal += grade(i / steps);
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       // Ease the turn through the zone so entry/exit are smooth.
@@ -58,7 +78,7 @@ export function buildDrivePath(fractions) {
       heading += shape.turn * (eased - prevEased);
       heading += Math.sin(t * Math.PI * 2) * shape.wobble * (1 / steps) * 6;
       step(zoneLen / steps);
-      y += (shape.climb / steps) * (0.4 + 0.6 * Math.sin(t * Math.PI)); // ease the grade
+      if (gradeTotal > 0) y += shape.climb * (grade(t) / gradeTotal);
       emit();
     }
   }

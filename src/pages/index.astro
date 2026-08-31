@@ -250,21 +250,26 @@ import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
      tracks the real text at every breakpoint with no fixed values) and
      feathered on all sides like the site's other light pools (art-key,
      drift-key) rather than a hard-edged panel. Night already clears 3:1
-     here, so it's untouched. */
+     here, so it's untouched.
+
+     The feather is a blur on a solid fill, not a radial gradient. A
+     radial one was tried and read as a hard-edged white rectangle: with
+     `farthest-corner` the ellipse's radii are √2 × the box half-extents,
+     so a stop at 76% sits at 1.07 × the half-extent — past every edge.
+     The whole box painted at full opacity and the entire falloff landed
+     outside it, where it was clipped away. Blurring a solid fill
+     feathers all four edges by construction, at any aspect ratio, so it
+     can't regress the same way as the headline rewraps. */
   :global([data-theme='daylight']) .hero-copy .display-xl::before {
     content: '';
     position: absolute;
-    inset: -8% -8% -20% -8%; /* less overshoot above, so the pool doesn't
-      reach up into the eyebrow line */
+    inset: -6% -6% -14% -6%; /* tighter than the visual reach: the blur
+      below spreads the pool well past these edges */
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(
-      farthest-corner at 50% 50%,
-      color-mix(in srgb, var(--adc-bg-base) 97%, transparent) 0%,
-      color-mix(in srgb, var(--adc-bg-base) 97%, transparent) 76%,
-      color-mix(in srgb, var(--adc-bg-base) 78%, transparent) 90%,
-      transparent 100%
-    );
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--adc-bg-base) 93%, transparent);
+    filter: blur(28px);
   }
 
   /* Each headline line rises out of its own clip — type emerging from
