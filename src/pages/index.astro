@@ -249,8 +249,20 @@ import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
      pool sized and centered on the headline's own box (11em cap, so it
      tracks the real text at every breakpoint with no fixed values) and
      feathered on all sides like the site's other light pools (art-key,
-     drift-key) rather than a hard-edged panel. Night already clears 3:1
-     here, so it's untouched.
+     drift-key) rather than a hard-edged panel.
+
+     Night has the same failure mode, not just Daylight: pixel-sampled
+     against the real composite (canvas + .drift + .apex-scrim, not just
+     the ember token vs --adc-bg-base) it hit 1.00–1.09:1 at rest
+     (1440px, no scroll at all) and exactly 1.000:1 at 820px on a small
+     scroll — the car's own `edge` line (palette.js) rendering at full,
+     completely unguarded brightness because the headline's box at that
+     width extends past the shader reading-guard's column, which caps at
+     78% of frame width on narrow/tablet screens (main.js `guardFor`).
+     That guard is a WebGL-internal screen-space mask; it doesn't know
+     where the DOM text box actually is, so it can't be tightened to
+     close this specific gap without widening the column for every beat.
+     A DOM-anchored pool sidesteps that entirely, so both themes get one.
 
      The feather is a blur on a solid fill, not a radial gradient. A
      radial one was tried and read as a hard-edged white rectangle: with
@@ -260,7 +272,7 @@ import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
      outside it, where it was clipped away. Blurring a solid fill
      feathers all four edges by construction, at any aspect ratio, so it
      can't regress the same way as the headline rewraps. */
-  :global([data-theme='daylight']) .hero-copy .display-xl::before {
+  .hero-copy .display-xl::before {
     content: '';
     position: absolute;
     inset: -6% -6% -14% -6%; /* tighter than the visual reach: the blur
@@ -268,8 +280,17 @@ import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
     z-index: -1;
     pointer-events: none;
     border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--adc-bg-base) 93%, transparent);
+    /* Night's own ember token already clears ~6.9:1 against a bare
+       --adc-bg-base (nowhere near Daylight's ~3.5:1 ceiling), so 90%
+       leaves comfortable margin even against a full-strength ember line
+       leaking straight through (worst case computed ~6.3:1) without
+       carving a visibly darker patch into an already-near-black frame. */
+    background: color-mix(in srgb, var(--adc-bg-base) 90%, transparent);
     filter: blur(28px);
+  }
+
+  :global([data-theme='daylight']) .hero-copy .display-xl::before {
+    background: color-mix(in srgb, var(--adc-bg-base) 93%, transparent);
   }
 
   /* Each headline line rises out of its own clip — type emerging from
