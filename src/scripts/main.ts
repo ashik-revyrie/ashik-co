@@ -102,21 +102,38 @@ syncThemeLabels(currentTheme());
 
 /* ------------------------------------------------------------------
  * Reveal — intersection-triggered, once per page view (EXPERIENCE §7.4).
+ * Content already inside the initial viewport is real content from
+ * first paint, not an entrance to perform: gating it behind opacity:0
+ * until an async IO callback + transition finish needlessly delays LCP
+ * (F-02). So at setup time each element is classified once — already
+ * on screen (revealed immediately, no transition) vs genuinely below
+ * the fold (`.is-pending`, animates in via IO exactly as before).
  * ------------------------------------------------------------------ */
-const revealables = document.querySelectorAll('[data-reveal]');
+const revealables = document.querySelectorAll<HTMLElement>('[data-reveal]');
 if (revealables.length) {
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
-          io.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          el.classList.remove('is-pending');
+          el.classList.add('is-in');
+          io.unobserve(el);
         }
       }
     },
     { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
   );
-  revealables.forEach((el) => io.observe(el));
+  revealables.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    const alreadyVisible = rect.top < innerHeight && rect.bottom > 0;
+    if (alreadyVisible) {
+      el.classList.add('is-in');
+    } else {
+      el.classList.add('is-pending');
+      io.observe(el);
+    }
+  });
 }
 
 /* ------------------------------------------------------------------
@@ -125,10 +142,60 @@ if (revealables.length) {
  * scroll cue fade, cursor-light scroll dimming.
  * ------------------------------------------------------------------ */
 const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
+
+// Word-boundary quantization (VIS-14): a hard clip-path edge can rest
+// mid-glyph ("thin" orange / "king," white). Each sweep's overlay marks
+// its words with .sweep-word, so their rendered pixel offsets can be
+// read directly — snapping --sweep-p to the nearest one means the wipe
+// only ever rests between words, never inside one. Measured lazily
+// (fonts/layout are settled by the time a beat is actually scrolled
+// into view) and left `null` — meaning "fall back to the smooth
+// continuous sweep" — for anything that can't be measured reliably
+// (no words found, or the phrase wrapped onto more than one line).
+function measureSweepBreakpoints(wrap: HTMLElement): number[] | null {
+  const words = [
+    ...wrap.querySelectorAll<HTMLElement>('.sweep .sweep-word'),
+  ];
+  if (!words.length) return null;
+  const wrapRect = wrap.getBoundingClientRect();
+  if (wrapRect.width === 0) return null;
+  const points: number[] = [];
+  let rowTop: number | null = null;
+  for (const w of words) {
+    const r = w.getBoundingClientRect();
+    if (rowTop !== null && Math.abs(r.top - rowTop) > 1) return null; // wrapped
+    rowTop = r.top;
+    points.push((r.right - wrapRect.left) / wrapRect.width);
+  }
+  return points;
+}
+
+function quantizeSweep(points: number[], raw: number): number {
+  let nearest = 0;
+  let best = raw;
+  for (const pt of points) {
+    const d = Math.abs(raw - pt);
+    if (d < best) {
+      best = d;
+      nearest = pt;
+    }
+  }
+  return nearest;
+}
+
 // Every sweep scrubs independently and monotonically — one-way per page
 // view. Completed sweeps drop out of the work list.
 let sweepEls = [...document.querySelectorAll<HTMLElement>('[data-sweep]')].map(
-  (el) => ({ el, p: 0 })
+  (el) => ({ el, p: 0, breakpoints: undefined as number[] | null | undefined })
+);
+// A resize can change word wrapping/widths — drop cached breakpoints so
+// they're re-measured on the next scroll frame that needs them.
+addEventListener(
+  'resize',
+  () => {
+    for (const s of sweepEls) s.breakpoints = undefined;
+  },
+  { passive: true }
 );
 const cue = document.querySelector<HTMLElement>('[data-scroll-cue]');
 let cueHidden = false;
@@ -155,8 +222,12 @@ function onScrollFrame() {
       const raw = (innerHeight * (2 / 3) - rect.top) / (innerHeight / 3);
       const p = Math.min(1, Math.max(0, raw));
       if (p > s.p) {
+        if (s.breakpoints === undefined) {
+          s.breakpoints = measureSweepBreakpoints(s.el);
+        }
+        const display = s.breakpoints ? quantizeSweep(s.breakpoints, p) : p;
         s.p = p;
-        s.el.style.setProperty('--sweep-p', p.toFixed(3));
+        s.el.style.setProperty('--sweep-p', display.toFixed(3));
       }
     }
     sweepEls = sweepEls.filter((s) => s.p < 1);

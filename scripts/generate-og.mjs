@@ -84,6 +84,7 @@ const pages = [
   },
   { file: 'story.png', lines: [{ text: 'The story', color: NIGHT.text }] },
   { file: 'now.png', lines: [{ text: 'Now', color: NIGHT.text }] },
+  { file: 'work.png', lines: [{ text: 'Work', color: NIGHT.text }] },
   { file: 'fuel.png', lines: [{ text: 'Fuel', color: NIGHT.text }] },
   { file: 'contact.png', lines: [{ text: 'Say hi', color: NIGHT.text }] },
 ];

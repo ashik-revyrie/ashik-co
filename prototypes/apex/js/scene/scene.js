@@ -1,0 +1,672 @@
+/**
+ * The renderer, v2 — night cinematography, not neon arcade.
+ *
+ * Four passes, in order:
+ *   1. SKY      fullscreen gradient — the night is never a void
+ *   2. OPAQUE   real surfaces with a depth buffer: the asphalt ribbon,
+ *               tunnel walls, the car's dark body panels. They occlude.
+ *               Lit by vertex-baked ambient + the car's own headlights
+ *               (a pool on the road that travels with it) + fog to sky.
+ *   3. ADDITIVE light: beams (headlight cones, city haze), fat lines
+ *               (edges, fixtures, signatures), points (stars, city,
+ *               embers). Depth-tested against the surfaces, no write.
+ *
+ * Line segment kinds:
+ *   0 static   1 fixture pulse   2 camera-space streak (speed)
+ *   3 tail-light trail (stretches)   4 scissor door   5 retroreflective
+ *   (5 = lane markers/posts that flare as the headlights reach them —
+ *    the single most "real night road" cue there is.)
+ */
+
+import { getContext, createProgram, createMesh, uniforms } from '../engine/gl.js';
+import { multiply } from '../engine/mat.js';
+import { DOOR_HINGE } from './car.js';
+
+/* ============================== SKY ============================== */
+
+const SKY_VS = `
+precision highp float;
+attribute vec2 aClip;
+varying vec2 vClip;
+void main() {
+  vClip = aClip;
+  gl_Position = vec4(aClip, 0.9999, 1.0);
+}
+`;
+
+const SKY_FS = `
+precision mediump float;
+varying vec2 vClip;
+uniform vec3 uCamFwd;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+uniform vec2 uTanHalf; // tan(fov/2) * (aspect, 1)
+uniform vec3 uCityDir;
+
+void main() {
+  vec3 dir = normalize(uCamFwd + uCamRight * vClip.x * uTanHalf.x + uCamUp * vClip.y * uTanHalf.y);
+  float h = clamp(dir.y, -1.0, 1.0);
+
+  // Base night: near-black zenith, a breath of warmth at the horizon.
+  vec3 zenith = vec3(0.043, 0.036, 0.032);
+  vec3 horizon = vec3(0.078, 0.058, 0.046);
+  float band = exp(-abs(h) * 5.5);
+  vec3 sky = mix(zenith, horizon, band);
+
+  // The far city stains its patch of sky — strongest low, toward it.
+  float city = pow(max(dot(normalize(vec3(dir.x, 0.0, dir.z)), uCityDir), 0.0), 6.0);
+  sky += vec3(0.16, 0.075, 0.03) * city * exp(-max(h, 0.0) * 7.0);
+
+  gl_FragColor = vec4(sky, 1.0);
+}
+`;
+
+/* ============================ SURFACES ============================ */
+
+const SURF_VS = `
+precision highp float;
+attribute vec3 aPos;
+attribute vec3 aColor;
+attribute float aLight;
+
+uniform mat4 uMVP;
+
+varying vec3 vWorld;
+varying vec3 vColor;
+varying float vLight;
+varying float vDist;
+
+void main() {
+  vec4 clip = uMVP * vec4(aPos, 1.0);
+  gl_Position = clip;
+  vWorld = aPos;
+  vColor = aColor;
+  vLight = aLight;
+  vDist = clip.w;
+}
+`;
+
+const SURF_FS = `
+precision highp float;
+varying vec3 vWorld;
+varying vec3 vColor;
+varying float vLight;
+varying float vDist;
+
+uniform vec3 uCarPos;
+uniform vec3 uCarFwd;
+uniform float uSelf;    // 1 = the car's own panels (skip its light)
+uniform float uSpeckle; // 1 = asphalt (retroreflective aggregate glint)
+uniform float uFade;    // arrival fade for the car body
+uniform float uFog;
+uniform float uHeat;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+void main() {
+  // Baked ambient: the sky gives every surface a whisper of shape.
+  vec3 col = vColor * (0.55 + vLight * 0.45);
+
+  if (uSelf < 0.5) {
+    vec3 rel = vWorld - uCarPos;
+    float along = dot(rel, uCarFwd);
+    vec3 lateralV = rel - uCarFwd * along;
+    float lateral = length(lateralV);
+
+    // Headlight pool — a long warm wash ahead of the car, wider with
+    // distance, hotter with speed. This is what ties car to road.
+    float reach = 46.0 + uHeat * 18.0;
+    float ahead = smoothstep(1.5, 7.0, along) * smoothstep(reach, reach * 0.35, along);
+    float spread = 2.6 + along * 0.30;
+    float pool = ahead * smoothstep(spread, spread * 0.25, lateral);
+    col += vec3(1.0, 0.86, 0.62) * pool * (0.085 + uHeat * 0.045);
+
+    // Tail glow — a short red breath behind.
+    float behind = smoothstep(-13.0, -4.5, along) * smoothstep(-0.4, -2.2, along);
+    float tail = behind * smoothstep(3.4, 0.9, lateral);
+    col += vec3(1.0, 0.16, 0.06) * tail * 0.028;
+
+    // Underglow — the ember pool the car actually casts.
+    float under = smoothstep(4.2, 1.2, length(rel));
+    col += vec3(1.0, 0.32, 0.12) * under * 0.030;
+
+    // Retroreflective aggregate: tiny glints in the asphalt, only
+    // where the headlights reach, sparkling faintly with travel.
+    if (uSpeckle > 0.5) {
+      float g = hash(floor(vWorld.xz * 6.0));
+      col += vec3(1.0, 0.9, 0.7) * step(0.9962, g) * pool * 2.2;
+    }
+  }
+
+  col *= uFade;
+
+  // Surfaces fog toward the horizon, not to black — air, not void.
+  vec3 horizon = vec3(0.075, 0.056, 0.045);
+  float f = 1.0 - exp(-vDist * uFog);
+  col = mix(col, horizon, f * 0.85);
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+/* ============================= BEAMS ============================= */
+
+const BEAM_VS = `
+precision highp float;
+attribute vec3 aPos;
+attribute vec3 aColor;
+attribute float aAlpha;
+
+uniform mat4 uMVP;
+
+varying vec3 vColor;
+varying float vAlpha;
+varying float vDist;
+
+void main() {
+  vec4 clip = uMVP * vec4(aPos, 1.0);
+  gl_Position = clip;
+  vColor = aColor;
+  vAlpha = aAlpha;
+  vDist = clip.w;
+}
+`;
+
+const BEAM_FS = `
+precision mediump float;
+varying vec3 vColor;
+varying float vAlpha;
+varying float vDist;
+uniform float uFog;
+uniform float uBright;
+
+void main() {
+  gl_FragColor = vec4(vColor * vAlpha * exp(-vDist * uFog) * uBright, 1.0);
+}
+`;
+
+/* ============================= LINES ============================= */
+
+const LINE_VS = `
+precision highp float;
+attribute vec3 aA;
+attribute vec3 aB;
+attribute float aSide;
+attribute float aEnd;
+attribute vec3 aColor;
+attribute float aWidth;
+attribute float aGlow;
+attribute float aKind;
+attribute float aOrder;
+
+uniform mat4 uMVP;
+uniform mat4 uProj;
+uniform vec2 uViewport;
+uniform float uPxRatio;
+uniform float uTime;
+uniform float uSpeed;
+uniform float uDist;
+uniform float uDraw;
+uniform float uDoor;
+uniform float uFog;
+uniform vec2 uHinge;
+uniform vec3 uCarPos; // world space, for retroreflectives
+
+varying float vSide;
+varying float vMul;
+varying vec3 vColor;
+
+void main() {
+  vec3 A = aA;
+  vec3 B = aB;
+  float mul = 1.0;
+
+  // -- kind 4: scissor door (car space; hinge at the door's front top).
+  if (aKind == 4.0) {
+    float ang = -uDoor;
+    float c = cos(ang);
+    float s = sin(ang);
+    vec2 qa = A.xy - uHinge;
+    vec2 qb = B.xy - uHinge;
+    A.xy = vec2(qa.x * c - qa.y * s, qa.x * s + qa.y * c) + uHinge;
+    B.xy = vec2(qb.x * c - qb.y * s, qb.x * s + qb.y * c) + uHinge;
+  }
+
+  // -- kind 3: tail-light trails stretch behind the car with speed.
+  if (aKind == 3.0) {
+    float tail = -2.35;
+    float f = 0.12 + uSpeed * 2.4;
+    A.x = tail + (A.x - tail) * f;
+    B.x = tail + (B.x - tail) * f;
+    mul *= clamp(0.22 + uSpeed * 1.5, 0.0, 1.0);
+  }
+
+  // -- kind 2: camera-space streaks; B is an OFFSET from A.
+  if (aKind == 2.0) {
+    A.z = mod(A.z - uDist * 0.9, 58.0) - 56.0;
+    B = A + B * (0.6 + uSpeed * 2.2);
+    mul *= clamp(uSpeed * 1.5 - 0.03, 0.0, 1.0);
+  }
+
+  // -- kind 1: fixture pulse — light runs through the tunnel strips.
+  if (aKind == 1.0) {
+    mul *= max(0.66 + 0.4 * sin(uTime * 2.2 - aOrder * 0.24), 0.14);
+  }
+
+  // -- kind 5: retroreflective — flares as the headlights reach it.
+  if (aKind == 5.0) {
+    float d = distance(mix(A, B, 0.5), uCarPos);
+    mul *= 0.10 + smoothstep(58.0, 10.0, d) * 1.15;
+  }
+
+  // -- draw-on: the car assembles from light (world passes uDraw=2).
+  if (uDraw < 1.5) {
+    mul *= smoothstep(aOrder - 0.06, aOrder, uDraw);
+  }
+
+  bool cam = aKind == 2.0;
+  vec4 ca = cam ? uProj * vec4(A, 1.0) : uMVP * vec4(A, 1.0);
+  vec4 cb = cam ? uProj * vec4(B, 1.0) : uMVP * vec4(B, 1.0);
+
+  if (ca.w < 0.05 || cb.w < 0.05) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    vMul = 0.0;
+    vSide = 0.0;
+    vColor = vec3(0.0);
+    return;
+  }
+
+  vec2 sa = ca.xy / ca.w * uViewport * 0.5;
+  vec2 sb = cb.xy / cb.w * uViewport * 0.5;
+  vec2 dir = sb - sa;
+  float l = max(length(dir), 0.0001);
+  dir /= l;
+  vec2 nrm = vec2(-dir.y, dir.x);
+
+  float w = aWidth * uPxRatio;
+  vec4 base = mix(ca, cb, aEnd);
+  vec2 px = mix(sa, sb, aEnd) + nrm * w * aSide + dir * w * (aEnd * 2.0 - 1.0) * 0.5;
+
+  gl_Position = vec4(px / (uViewport * 0.5) * base.w, base.z, base.w);
+
+  vSide = aSide;
+  vColor = aColor * (1.0 + aGlow * 1.6);
+  // Distance fog + a near-camera fade (a line passing under the eye
+  // would otherwise burn across the frame).
+  vMul = mul * exp(-base.w * uFog) * smoothstep(2.0, 5.5, base.w);
+}
+`;
+
+const LINE_FS = `
+precision mediump float;
+varying float vSide;
+varying float vMul;
+varying vec3 vColor;
+uniform float uBright;
+
+void main() {
+  float t = abs(vSide);
+  float body = exp(-t * t * 3.0) * 0.72;
+  float core = pow(max(1.0 - t, 0.0), 7.0) * 0.75;
+  gl_FragColor = vec4(vColor * (body + core) * vMul * uBright, 1.0);
+}
+`;
+
+/* ============================= POINTS ============================= */
+
+const POINT_VS = `
+precision highp float;
+attribute vec3 aPos;
+attribute vec3 aColor;
+attribute float aSize;
+attribute float aSeed;
+attribute float aKind;
+
+uniform mat4 uMVP;
+uniform float uPxRatio;
+uniform float uTime;
+uniform float uHeat;
+
+varying vec3 vColor;
+varying float vMul;
+
+void main() {
+  vec3 p = aPos;
+  float mul = 1.0;
+
+  if (aKind == 2.0) {
+    float f = fract(aSeed + uTime * (0.015 + uHeat * 0.05));
+    p.y += f * 12.0;
+    mul = sin(3.14159 * f) * (0.18 + uHeat * 1.1);
+  } else if (aKind == 1.0) {
+    mul = 0.85 + 0.15 * sin(uTime * (0.8 + aSeed) + aSeed * 30.0);
+  } else {
+    mul = 0.55 + 0.45 * sin(uTime * (0.4 + aSeed * 1.6) + aSeed * 40.0);
+  }
+
+  vec4 clip = uMVP * vec4(p, 1.0);
+  if (clip.w < 0.05) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    vMul = 0.0;
+    vColor = vec3(0.0);
+    gl_PointSize = 0.0;
+    return;
+  }
+  gl_Position = clip;
+  gl_PointSize = aSize * uPxRatio * clamp(80.0 / clip.w, 0.12, 2.6);
+  vColor = aColor;
+  vMul = mul * exp(-clip.w * 0.004);
+}
+`;
+
+const POINT_FS = `
+precision mediump float;
+varying vec3 vColor;
+varying float vMul;
+uniform float uBright;
+
+void main() {
+  vec2 q = gl_PointCoord - 0.5;
+  float d = length(q) * 2.0;
+  float a = exp(-d * d * 3.5);
+  gl_FragColor = vec4(vColor * a * vMul * uBright, 1.0);
+}
+`;
+
+/* ============================ LAYOUTS ============================ */
+
+const LINE_LAYOUT = [
+  { name: 'aA', size: 3 },
+  { name: 'aB', size: 3 },
+  { name: 'aSide', size: 1 },
+  { name: 'aEnd', size: 1 },
+  { name: 'aColor', size: 3 },
+  { name: 'aWidth', size: 1 },
+  { name: 'aGlow', size: 1 },
+  { name: 'aKind', size: 1 },
+  { name: 'aOrder', size: 1 },
+];
+
+const POINT_LAYOUT = [
+  { name: 'aPos', size: 3 },
+  { name: 'aColor', size: 3 },
+  { name: 'aSize', size: 1 },
+  { name: 'aSeed', size: 1 },
+  { name: 'aKind', size: 1 },
+];
+
+const SURF_LAYOUT = [
+  { name: 'aPos', size: 3 },
+  { name: 'aColor', size: 3 },
+  { name: 'aLight', size: 1 },
+];
+
+const BEAM_LAYOUT = [
+  { name: 'aPos', size: 3 },
+  { name: 'aColor', size: 3 },
+  { name: 'aAlpha', size: 1 },
+];
+
+/* ============================ WRITERS ============================ */
+
+/** Fat-line writer: 6 vertices per segment. */
+export function lineWriter() {
+  const data = [];
+  let count = 0;
+  const push = (A, B, { color, width = 2, glow = 0, kind = 0, order = 0 }) => {
+    const corners = [
+      [0, -1],
+      [0, 1],
+      [1, 1],
+      [0, -1],
+      [1, 1],
+      [1, -1],
+    ];
+    for (const [end, side] of corners) {
+      data.push(
+        A[0], A[1], A[2],
+        B[0], B[1], B[2],
+        side, end,
+        color[0], color[1], color[2],
+        width, glow, kind, order,
+      );
+    }
+    count++;
+  };
+  return { push, data: () => new Float32Array(data), segments: () => count };
+}
+
+export function pointWriter() {
+  const data = [];
+  const push = (pos, color, size, seed, kind) => {
+    data.push(pos[0], pos[1], pos[2], color[0], color[1], color[2], size, seed, kind);
+  };
+  return { push, data: () => new Float32Array(data) };
+}
+
+/** Solid-surface writer: triangles with albedo + baked light. */
+export function surfaceWriter() {
+  const data = [];
+  const tri = (a, b, c, color, la = 1, lb = la, lc = la) => {
+    data.push(a[0], a[1], a[2], color[0], color[1], color[2], la);
+    data.push(b[0], b[1], b[2], color[0], color[1], color[2], lb);
+    data.push(c[0], c[1], c[2], color[0], color[1], color[2], lc);
+  };
+  const quad = (a, b, c, d, color, l = [1, 1, 1, 1]) => {
+    tri(a, b, c, color, l[0], l[1], l[2]);
+    tri(a, c, d, color, l[0], l[2], l[3]);
+  };
+  return { tri, quad, data: () => new Float32Array(data) };
+}
+
+/** Additive translucent triangles (light cones, haze). */
+export function beamWriter() {
+  const data = [];
+  const tri = (a, aa, b, ab, c, ac, color) => {
+    data.push(a[0], a[1], a[2], color[0], color[1], color[2], aa);
+    data.push(b[0], b[1], b[2], color[0], color[1], color[2], ab);
+    data.push(c[0], c[1], c[2], color[0], color[1], color[2], ac);
+  };
+  return { tri, data: () => new Float32Array(data) };
+}
+
+/* ============================= SCENE ============================= */
+
+export function createScene(canvas) {
+  const gl = getContext(canvas);
+  if (!gl) return null;
+
+  const lineProg = createProgram(gl, LINE_VS, LINE_FS);
+  const pointProg = createProgram(gl, POINT_VS, POINT_FS);
+  const surfProg = createProgram(gl, SURF_VS, SURF_FS);
+  const beamProg = createProgram(gl, BEAM_VS, BEAM_FS);
+  const skyProg = createProgram(gl, SKY_VS, SKY_FS);
+
+  const lineU = uniforms(gl, lineProg, [
+    'uMVP', 'uProj', 'uViewport', 'uPxRatio', 'uTime', 'uSpeed',
+    'uDist', 'uDraw', 'uDoor', 'uFog', 'uHinge', 'uBright', 'uCarPos',
+  ]);
+  const pointU = uniforms(gl, pointProg, ['uMVP', 'uPxRatio', 'uTime', 'uHeat', 'uBright']);
+  const surfU = uniforms(gl, surfProg, [
+    'uMVP', 'uCarPos', 'uCarFwd', 'uSelf', 'uSpeckle', 'uFade', 'uFog', 'uHeat',
+  ]);
+  const beamU = uniforms(gl, beamProg, ['uMVP', 'uFog', 'uBright']);
+  const skyU = uniforms(gl, skyProg, ['uCamFwd', 'uCamRight', 'uCamUp', 'uTanHalf', 'uCityDir']);
+
+  // Fullscreen triangle for the sky.
+  const skyMesh = createMesh(gl, skyProg, new Float32Array([-1, -1, 3, -1, -1, 3]), [
+    { name: 'aClip', size: 2 },
+  ]);
+
+  gl.clearColor(0.043, 0.036, 0.032, 1.0);
+  gl.clearDepth(1.0);
+  gl.depthFunc(gl.LEQUAL);
+
+  let worldMesh = null;
+  let carMesh = null;
+  let pointMesh = null;
+  let roadMesh = null;
+  let wallMesh = null;
+  let panelMesh = null;
+  let carBeamMesh = null;
+  let worldBeamMesh = null;
+  let pxRatio = 1;
+
+  return {
+    gl,
+
+    resize(width, height, ratio) {
+      pxRatio = ratio;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    },
+
+    setWorld(lineData, pointData, roadData, wallData, hazeData) {
+      worldMesh?.dispose();
+      pointMesh?.dispose();
+      roadMesh?.dispose();
+      wallMesh?.dispose();
+      worldBeamMesh?.dispose();
+      worldMesh = createMesh(gl, lineProg, lineData, LINE_LAYOUT);
+      pointMesh = createMesh(gl, pointProg, pointData, POINT_LAYOUT);
+      roadMesh = createMesh(gl, surfProg, roadData, SURF_LAYOUT);
+      wallMesh = createMesh(gl, surfProg, wallData, SURF_LAYOUT);
+      worldBeamMesh = createMesh(gl, beamProg, hazeData, BEAM_LAYOUT);
+    },
+
+    setCar(lineData, panelData, beamData) {
+      carMesh?.dispose();
+      panelMesh?.dispose();
+      carBeamMesh?.dispose();
+      carMesh = createMesh(gl, lineProg, lineData, LINE_LAYOUT);
+      panelMesh = createMesh(gl, surfProg, panelData, SURF_LAYOUT);
+      carBeamMesh = createMesh(gl, beamProg, beamData, BEAM_LAYOUT);
+    },
+
+    /**
+     * state: { proj, viewProj, carMVP, camFwd, camRight, camUp,
+     *          tanHalf: [x,y], cityDir, carWorldPos, carWorldFwd,
+     *          time, heat, dist, draw, door, bright, fog }
+     */
+    render(state) {
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const vw = canvas.width;
+      const vh = canvas.height;
+
+      /* ---- 1. sky ---- */
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.disable(gl.BLEND);
+      gl.useProgram(skyProg);
+      gl.uniform3fv(skyU.uCamFwd, state.camFwd);
+      gl.uniform3fv(skyU.uCamRight, state.camRight);
+      gl.uniform3fv(skyU.uCamUp, state.camUp);
+      gl.uniform2fv(skyU.uTanHalf, state.tanHalf);
+      gl.uniform3fv(skyU.uCityDir, state.cityDir);
+      skyMesh.bind();
+      gl.drawArrays(gl.TRIANGLES, 0, skyMesh.count);
+
+      /* ---- 2. opaque surfaces ---- */
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.useProgram(surfProg);
+      gl.uniform3fv(surfU.uCarPos, state.carWorldPos);
+      gl.uniform3fv(surfU.uCarFwd, state.carWorldFwd);
+      gl.uniform1f(surfU.uFog, state.fog);
+      gl.uniform1f(surfU.uHeat, state.heat);
+
+      if (roadMesh) {
+        gl.uniformMatrix4fv(surfU.uMVP, false, state.viewProj);
+        gl.uniform1f(surfU.uSelf, 0);
+        gl.uniform1f(surfU.uSpeckle, 1);
+        gl.uniform1f(surfU.uFade, 1);
+        roadMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, roadMesh.count);
+      }
+      if (wallMesh) {
+        gl.uniformMatrix4fv(surfU.uMVP, false, state.viewProj);
+        gl.uniform1f(surfU.uSelf, 0);
+        gl.uniform1f(surfU.uSpeckle, 0);
+        gl.uniform1f(surfU.uFade, 1);
+        wallMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, wallMesh.count);
+      }
+      if (panelMesh) {
+        gl.uniformMatrix4fv(surfU.uMVP, false, state.carMVP);
+        gl.uniform1f(surfU.uSelf, 1);
+        gl.uniform1f(surfU.uSpeckle, 0);
+        gl.uniform1f(surfU.uFade, Math.min(state.draw, 1));
+        panelMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, panelMesh.count);
+      }
+
+      /* ---- 3. additive light, tested against the surfaces ---- */
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+
+      gl.useProgram(beamProg);
+      gl.uniform1f(beamU.uFog, state.fog);
+      gl.uniform1f(beamU.uBright, state.bright);
+      if (worldBeamMesh) {
+        gl.uniformMatrix4fv(beamU.uMVP, false, state.viewProj);
+        worldBeamMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, worldBeamMesh.count);
+      }
+      if (carBeamMesh && state.draw > 0.85) {
+        gl.uniformMatrix4fv(beamU.uMVP, false, state.carMVP);
+        carBeamMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, carBeamMesh.count);
+      }
+
+      gl.useProgram(pointProg);
+      gl.uniformMatrix4fv(pointU.uMVP, false, state.viewProj);
+      gl.uniform1f(pointU.uPxRatio, pxRatio);
+      gl.uniform1f(pointU.uTime, state.time);
+      gl.uniform1f(pointU.uHeat, state.heat);
+      gl.uniform1f(pointU.uBright, state.bright);
+      if (pointMesh) {
+        pointMesh.bind();
+        gl.drawArrays(gl.POINTS, 0, pointMesh.count);
+      }
+
+      gl.useProgram(lineProg);
+      gl.uniform2f(lineU.uViewport, vw, vh);
+      gl.uniform1f(lineU.uPxRatio, pxRatio);
+      gl.uniform1f(lineU.uTime, state.time);
+      gl.uniform1f(lineU.uSpeed, state.heat);
+      gl.uniform1f(lineU.uDist, state.dist);
+      gl.uniform1f(lineU.uDoor, state.door);
+      gl.uniform1f(lineU.uFog, state.fog);
+      gl.uniform2f(lineU.uHinge, DOOR_HINGE[0], DOOR_HINGE[1]);
+      gl.uniform1f(lineU.uBright, state.bright);
+      gl.uniform3fv(lineU.uCarPos, state.carWorldPos);
+      gl.uniformMatrix4fv(lineU.uProj, false, state.proj);
+
+      if (worldMesh) {
+        gl.uniformMatrix4fv(lineU.uMVP, false, state.viewProj);
+        gl.uniform1f(lineU.uDraw, 2.0);
+        worldMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, worldMesh.count);
+      }
+      if (carMesh) {
+        gl.uniformMatrix4fv(lineU.uMVP, false, state.carMVP);
+        gl.uniform1f(lineU.uDraw, state.draw);
+        carMesh.bind();
+        gl.drawArrays(gl.TRIANGLES, 0, carMesh.count);
+      }
+
+      gl.depthMask(true);
+    },
+  };
+}
+
+/** Convenience: world→clip and car→clip matrices for a frame. */
+export function composeMatrices(proj, view, carModel) {
+  const viewProj = multiply(proj, view);
+  const carMVP = multiply(viewProj, carModel);
+  return { viewProj, carMVP };
+}

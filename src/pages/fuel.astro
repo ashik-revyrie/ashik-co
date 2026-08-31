@@ -9,6 +9,7 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Section from '../components/Section.astro';
 import FuelCard from '../components/FuelCard.astro';
+import Icon from '../components/Icon.astro';
 import { pageMeta, fuelIntro, fuelPage } from '../data/site';
 ---
 
@@ -42,12 +43,33 @@ import { pageMeta, fuelIntro, fuelPage } from '../data/site';
       </Section>
     ))
   }
+
+  <div class="container fuel-close">
+    <p class="mono fuel-close-line" data-reveal>
+      <a class="link-quiet" href="/contact/"
+        >say hi<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+    <p class="mono fuel-close-line" data-reveal style="--stagger: 1">
+      <a class="link-quiet" href="/story/"
+        >the full story<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </div>
 </Base>
 
 <style>
   /* Utility rhythm — tighter than narrative beats; density is honest. */
   :global(.fuel-section.beat) {
     padding-block: var(--space-7);
+  }
+
+  .fuel-close {
+    padding-block: calc(var(--space-beat) / 2) var(--space-beat);
+  }
+
+  .fuel-close-line + .fuel-close-line {
+    margin-top: var(--space-3);
   }
 
   .fuel-page-grid {

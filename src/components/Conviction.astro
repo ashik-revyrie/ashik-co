@@ -14,13 +14,28 @@ interface Props {
   index?: string;
 }
 const { conviction: c, index } = Astro.props;
+
+/* The overlay below duplicates `emphasis` word-by-word (rather than as
+   one text run) purely so main.ts can measure each word's pixel offset
+   and quantize the scroll-driven sweep to land only on word boundaries
+   (VIS-14) — the visible base text just below stays a single plain
+   text node, untouched, so selection/copy/screen-readers see the
+   phrase exactly as written. */
+const emphasisWords = c.emphasis.split(' ');
 ---
 
 <blockquote class="conviction">
   {index && <p class="kicker conviction-index" data-reveal>{index}</p>}
   <p class="display conviction-statement" data-reveal>
     {c.statementBefore}<span class="sweep-wrap" data-sweep
-      >{c.emphasis}<span class="sweep" aria-hidden="true">{c.emphasis}</span
+      >{c.emphasis}<span class="sweep" aria-hidden="true"
+        >{
+          emphasisWords.flatMap((w, i) =>
+            i === 0
+              ? [<span class="sweep-word">{w}</span>]
+              : [' ', <span class="sweep-word">{w}</span>]
+          )
+        }</span
       >{c.glue}</span
     >{c.statementAfter}
   </p>

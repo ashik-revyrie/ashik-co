@@ -8,7 +8,7 @@
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import HeroArt from '../components/HeroArt.astro';
+import ApexScene from '../components/ApexScene.astro';
 import NowRow from '../components/NowRow.astro';
 import FuelCard from '../components/FuelCard.astro';
 import Conviction from '../components/Conviction.astro';
@@ -17,34 +17,48 @@ import { site, now, homeConviction, fuel } from '../data/site';
 ---
 
 <Base title={site.title} description={site.description}>
+  <!-- The night drive: a full-page background running behind all six
+       beats below, generated from their own measured positions (see
+       ApexScene.astro + src/scripts/apex/main.js). Replaces HeroArt's
+       per-hero mark-dissolve, which stays in the tree unused. -->
+  <ApexScene />
+
   <!-- Beat 1 — Arrival. The 30-second recruiter path completes here:
        name (mark), identity line, current focus, routes to Now & Contact. -->
   <section class="hero" aria-labelledby="hero-heading">
-    <HeroArt />
-    <div class="container hero-inner">
-      <div class="hero-copy">
-        <h1 class="display-xl" id="hero-heading">
-          <span class="hero-line">I build AI products.</span>
-          <span class="hero-line hero-line-ember">Next: AI companies.</span>
-        </h1>
-        <p class="body-lg hero-sub">
-          Lead Business Analyst by title. Product builder by practice.
-          Currently building <strong>FinTrack</strong> — a personal financial
-          operating system — on the way to founding something of my own.
-        </p>
-        <div class="hero-ctas">
-          <ButtonLink href="/now" variant="primary" arrow magnetic>
-            What I'm doing now
-          </ButtonLink>
-          <ButtonLink href="/contact" variant="ghost">Say hi</ButtonLink>
+    <div class="hero-pin">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="mono kicker hero-eyebrow">Ashik Dinesh Chembra</p>
+          <h1 class="display-xl" id="hero-heading">
+            <span class="hero-line-mask"
+              ><span class="hero-line">I build AI products.</span></span
+            >
+            <span class="hero-line-mask"
+              ><span class="hero-line hero-line-ember"
+                >Next: AI companies.</span
+              ></span
+            >
+          </h1>
+          <p class="body-lg hero-sub">
+            Lead Business Analyst by title. Product builder by practice.
+            Currently building <strong>FinTrack</strong> — a personal financial
+            operating system — on the way to founding something of my own.
+          </p>
+          <div class="hero-ctas">
+            <ButtonLink href="/now/" variant="primary" arrow magnetic>
+              What I'm doing now
+            </ButtonLink>
+            <ButtonLink href="/contact/" variant="ghost">Say hi</ButtonLink>
+          </div>
         </div>
+        <p class="mono hero-cue" data-scroll-cue>scroll — there's a story</p>
       </div>
-      <p class="mono hero-cue" data-scroll-cue>scroll — there's a story</p>
     </div>
   </section>
 
   <!-- Beat 2 — Orientation: three peer facts, deliberately flat. -->
-  <Section kicker="01 — WHO" labelledBy="who-heading">
+  <Section kicker="01 — WHO" labelledBy="who-heading" pin>
     <h2 class="sr-only" id="who-heading">Who</h2>
     <div class="who-lines">
       <p class="t-h1 who-line" data-reveal style="--stagger: 0">
@@ -57,8 +71,8 @@ import { site, now, homeConviction, fuel } from '../data/site';
         The next step isn't a better product. It's a company.
       </p>
     </div>
-    <p class="beat-more" data-reveal style="--stagger: 3">
-      <a class="link-quiet" href="/story"
+    <p class="beat-more" slot="more" data-reveal style="--stagger: 3">
+      <a class="link-quiet" href="/story/"
         >the full story<Icon name="arrow-right" size={14} /></a
       >
     </p>
@@ -67,18 +81,18 @@ import { site, now, homeConviction, fuel } from '../data/site';
   <!-- Beat 3 — Resonance: one conviction, the trailer pick. The key
        phrase takes the gradient as your own scroll drives the light
        across it — once, one-way. -->
-  <Section kicker="02 — WHAT I BELIEVE" labelledBy="believe-heading">
+  <Section kicker="02 — WHAT I BELIEVE" labelledBy="believe-heading" pin>
     <h2 class="sr-only" id="believe-heading">What I believe</h2>
     <Conviction conviction={homeConviction} />
-    <p class="beat-more" data-reveal style="--stagger: 2">
-      <a class="link-quiet" href="/story#philosophy"
+    <p class="beat-more" slot="more" data-reveal style="--stagger: 2">
+      <a class="link-quiet" href="/story/#philosophy"
         >all five convictions<Icon name="arrow-right" size={14} /></a
       >
     </p>
   </Section>
 
   <!-- Beat 4 — Proof: the plainest thing on the page, by design. -->
-  <Section kicker="03 — NOW" labelledBy="now-heading">
+  <Section kicker="03 — NOW" labelledBy="now-heading" pin>
     <h2 class="sr-only" id="now-heading">Now</h2>
     <p class="mono now-stamp" data-reveal>
       <time datetime={now.code}>{now.stamp}</time>
@@ -90,15 +104,15 @@ import { site, now, homeConviction, fuel } from '../data/site';
         ))
       }
     </ul>
-    <p class="beat-more" data-reveal style="--stagger: 4">
-      <a class="link-quiet" href="/now"
+    <p class="beat-more" slot="more" data-reveal style="--stagger: 4">
+      <a class="link-quiet" href="/now/"
         >the full ledger<Icon name="arrow-right" size={14} /></a
       >
     </p>
   </Section>
 
   <!-- Beat 5 — Warmth: taste as personality, three equal cards. -->
-  <Section kicker="04 — FUEL" labelledBy="fuel-heading">
+  <Section kicker="04 — FUEL" labelledBy="fuel-heading" pin>
     <h2 class="sr-only" id="fuel-heading">Fuel</h2>
     <div class="fuel-grid">
       {
@@ -113,42 +127,74 @@ import { site, now, homeConviction, fuel } from '../data/site';
         ))
       }
     </div>
-    <p class="beat-more" data-reveal style="--stagger: 3">
-      <a class="link-quiet" href="/fuel"
+    <p class="beat-more" slot="more" data-reveal style="--stagger: 3">
+      <a class="link-quiet" href="/fuel/"
         >what feeds the work<Icon name="arrow-right" size={14} /></a
       >
     </p>
   </Section>
 
   <!-- Beat 6 — Invitation: the email is the CTA; the drift settles here. -->
-  <Section kicker="05 — SAY HI" labelledBy="hi-heading" class="invite">
+  <Section kicker="05 — SAY HI" labelledBy="hi-heading" class="invite" pin>
     <h2 class="sr-only" id="hi-heading">Say hi</h2>
     <p class="display invite-line" data-reveal>
       The best time to know a founder is before the company exists.
     </p>
-    <p class="invite-email-wrap" data-reveal style="--stagger: 1">
+    <!-- UX-14: the theme invitation reads as a quiet aside before the
+         email, not a second CTA competing after it — the email is the
+         last thing said, so it's the thing that's remembered. -->
+    <p class="mono invite-daylight" data-reveal style="--stagger: 1">
+      <button class="daylight-invite" type="button" data-theme-toggle>
+        <span class="daylight-invite-label">try daylight</span>
+      </button>
+    </p>
+    <p class="invite-email-wrap" data-reveal style="--stagger: 2">
       <a class="display invite-email" href={`mailto:${site.email}`}
         >{site.email}</a
       >
     </p>
-    <p class="mono invite-nudge" data-reveal style="--stagger: 2">
+    <p class="mono invite-nudge" data-reveal style="--stagger: 3">
       Building something? Hiring someone? Disagree with a conviction? All good
       reasons.
-    </p>
-    <p class="mono invite-daylight" data-reveal style="--stagger: 3">
-      <button class="daylight-invite" type="button" data-theme-toggle>
-        <span class="daylight-invite-label">try daylight</span>
-      </button>
     </p>
   </Section>
 </Base>
 
 <style>
   /* ============ Beat 1 — Arrival ============ */
+  /* Pin-and-release, same as Section.astro's `pin`: the arrival holds
+     the viewport a beat longer than its own content needs before the
+     drive releases it to "Who". */
   .hero {
     position: relative;
+    min-height: 105vh;
+  }
+
+  .hero-pin {
+    position: sticky;
+    top: 0;
     min-height: 100svh;
     display: flex;
+  }
+
+  /* The arrival hands off the same way every pinned beat does (see
+     Section.astro's beat-release): as the drive pulls away toward
+     "Who", the copy eases up and dims. Scrub-tied, progressive. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-pin {
+        animation: hero-release linear both;
+        animation-timeline: view();
+        animation-range: exit 25% exit 70%;
+      }
+    }
+  }
+
+  @keyframes hero-release {
+    to {
+      opacity: 0;
+      translate: 0 -28px;
+    }
   }
 
   .hero-inner {
@@ -164,8 +210,26 @@ import { site, now, homeConviction, fuel } from '../data/site';
     max-width: 100%;
   }
 
+  /* Identity eyebrow (UX-01): names the person before the headline
+     states the position — same mono/kicker voice as the beat kickers
+     below, just scoped to the hero so it reads as this page's opener. */
+  .hero-eyebrow {
+    margin-bottom: var(--space-4);
+  }
+
   .hero-copy .display-xl {
     max-width: 11em; /* statements, not paragraphs — wraps by word only */
+  }
+
+  /* Each headline line rises out of its own clip — type emerging from
+     the page, not a block floating in. The mask gets a hair of vertical
+     breathing room (padding pulled back by margin) so descenders never
+     shave against the clip at line-height 0.98. */
+  .hero-line-mask {
+    display: block;
+    overflow: clip;
+    padding-block: 0.08em;
+    margin-block: -0.08em;
   }
 
   .hero-line {
@@ -175,7 +239,14 @@ import { site, now, homeConviction, fuel } from '../data/site';
   /* ---- Arrival choreography (EXPERIENCE §3): the statement lands first,
      everything else takes its place behind it. CSS-only, .js-gated so a
      scriptless visit reads instantly, one-shot, ≤1.2s all-in. ---- */
-  :global(html.js) .hero-line,
+  :global(html.js) .hero-eyebrow {
+    animation: hero-rise 700ms var(--ease-ignite) both;
+  }
+
+  :global(html.js) .hero-line {
+    animation: hero-line-rise 850ms var(--ease-ignite) both;
+  }
+
   :global(html.js) .hero-sub,
   :global(html.js) .hero-ctas {
     animation: hero-rise 800ms var(--ease-ignite) both;
@@ -183,22 +254,28 @@ import { site, now, homeConviction, fuel } from '../data/site';
 
   :global(html.js) .hero-line-ember {
     animation:
-      hero-rise 800ms var(--ease-ignite) 110ms both,
-      ember-bloom 900ms var(--ease-settle) 640ms;
+      hero-line-rise 850ms var(--ease-ignite) 120ms both,
+      ember-bloom 900ms var(--ease-settle) 700ms;
   }
 
   :global(html.js) .hero-sub {
-    animation-delay: 230ms;
+    animation-delay: 300ms;
   }
 
   :global(html.js) .hero-ctas {
-    animation-delay: 340ms;
+    animation-delay: 420ms;
   }
 
   :global(html.js) .hero-cue {
     animation:
       hero-rise 700ms var(--ease-ignite) 1100ms both,
-      cue-drift 3s var(--ease-settle) 2.8s 3;
+      cue-drift 3s var(--ease-settle) 2.8s 2;
+  }
+
+  @keyframes hero-line-rise {
+    from {
+      transform: translateY(108%);
+    }
   }
 
   @keyframes hero-rise {
@@ -266,27 +343,8 @@ import { site, now, homeConviction, fuel } from '../data/site';
     opacity: 0;
   }
 
-  /* Mobile: the art is atmosphere behind the upper third, dimmed 40% —
-     the words are the hero (EXPERIENCE §4). */
-  @media (max-width: 1023px) {
-    .hero :global(.art-key) {
-      opacity: calc(var(--adc-art-key) * 0.6);
-    }
-
-    .hero :global(.art-falloff) {
-      opacity: calc(var(--adc-art-falloff) * 0.6);
-    }
-
-    .hero :global(.art-mark) {
-      opacity: calc(var(--adc-art-mark) * 0.6);
-      top: 4%;
-      right: -18%;
-    }
-
-    .hero :global(.art-mark-svg) {
-      width: 78vw;
-    }
-  }
+  /* Mobile art dimming now lives in ApexScene.astro (the background
+     itself), since the art is no longer scoped to just this section. */
 
   /* ============ Beat 2 — Orientation ============ */
   .who-lines {
@@ -296,6 +354,11 @@ import { site, now, homeConviction, fuel } from '../data/site';
 
   .who-line {
     color: var(--adc-text-primary);
+    /* UX-13: the kicker stays metadata-small; the statement is the scan
+       anchor, so it earns the same weight as the site's other display-
+       size beats (Believe, Say hi) instead of the lighter heading weight
+       t-h1 uses elsewhere (e.g. page titles). */
+    font-weight: var(--weight-display);
     max-width: 26ch; /* ch of the line's own (h1) font, not the parent's */
   }
 
@@ -304,9 +367,17 @@ import { site, now, homeConviction, fuel } from '../data/site';
   }
 
   /* ============ Beat 4 — Proof ============ */
+  /* UX-13: "Now" has no display-size statement — it's a ledger, by
+     design (NowRow.astro). The dated stamp is the closest thing this
+     beat has to a headline, so it carries the scan-anchor role: still
+     mono (the logbook voice, not a display font), but sized and
+     weighted to read as this beat's waypoint rather than another small
+     mono label sitting next to the kicker. */
   .now-stamp {
+    font-size: var(--text-h2);
+    font-weight: var(--weight-heading);
     color: var(--adc-text-primary);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
   }
 
   .now-list {
@@ -401,6 +472,7 @@ import { site, now, homeConviction, fuel } from '../data/site';
       transition: none;
     }
 
+    :global(html.js) .hero-eyebrow,
     :global(html.js) .hero-line,
     :global(html.js) .hero-line-ember,
     :global(html.js) .hero-sub,

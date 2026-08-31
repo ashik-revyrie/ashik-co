@@ -70,6 +70,11 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
         /></a
       >
     </p>
+    <p class="mono story-close-line" data-reveal style="--stagger: 1">
+      <a class="link-quiet" href="/contact/"
+        >say hi<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
   </div>
 </Base>
 
@@ -137,6 +142,10 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
 
   .story-close {
     padding-block: calc(var(--space-beat) / 2) var(--space-beat);
+  }
+
+  .story-close-line + .story-close-line {
+    margin-top: var(--space-3);
   }
 
   @media (prefers-reduced-motion: reduce) {

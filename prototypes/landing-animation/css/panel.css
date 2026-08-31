@@ -1,0 +1,270 @@
+/* ============================================================
+   FIRST LIGHT — tune panel (dev chrome, not brand surface)
+   Mono voice, hairlines, warm surfaces. Native inputs restyled
+   lightly so keyboard behaviour stays stock.
+   ============================================================ */
+
+.tune-toggle {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-panel);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--adc-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--adc-scrim);
+  color: var(--adc-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-ignite),
+    border-color var(--dur-fast) var(--ease-ignite),
+    box-shadow var(--dur-base) var(--ease-ignite);
+}
+
+.tune-toggle:hover,
+.tune-toggle[aria-expanded='true'] {
+  color: var(--adc-ember);
+  border-color: var(--adc-ember-text);
+  box-shadow: var(--adc-shadow-raise);
+}
+
+.tune-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tune {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + 56px);
+  z-index: var(--z-panel);
+  width: min(320px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(72vh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+  background: var(--adc-scrim);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--adc-border);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: var(--weight-mono);
+  letter-spacing: 0.02em;
+  color: var(--adc-text-secondary);
+
+  opacity: 0;
+  translate: 0 8px;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-fast) var(--ease-settle),
+    translate var(--dur-fast) var(--ease-settle),
+    visibility 0s var(--dur-fast);
+}
+
+.tune.is-open {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    opacity var(--dur-base) var(--ease-ignite),
+    translate var(--dur-base) var(--ease-ignite);
+}
+
+.tune-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--adc-border);
+}
+
+.tune-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--adc-text-primary);
+  text-transform: lowercase;
+}
+
+.tune-fps {
+  color: var(--adc-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tune-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.tune-row label {
+  color: var(--adc-text-secondary);
+}
+
+.tune-val {
+  color: var(--adc-text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  text-align: right;
+}
+
+.tune-row input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tune-row input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--adc-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.tune-row input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--adc-ember);
+  border: none;
+}
+
+.tune-row input[type='range']::-moz-range-track {
+  height: 2px;
+  background: var(--adc-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.tune-row input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--adc-ember);
+  border: none;
+}
+
+.tune-row input[type='range']:focus-visible {
+  outline: 2px solid var(--adc-ember);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.tune-group {
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  border: none;
+}
+
+.tune-group legend {
+  padding: var(--space-4) 0 var(--space-2);
+  color: var(--adc-text-muted);
+  text-transform: lowercase;
+  letter-spacing: 0.06em;
+}
+
+.tune-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: 5px;
+  cursor: pointer;
+}
+
+.tune-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 26px;
+  height: 15px;
+  margin: 0;
+  border: 1px solid var(--adc-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  position: relative;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-ignite),
+    border-color var(--dur-fast) var(--ease-ignite);
+}
+
+.tune-check input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--adc-text-muted);
+  transition: translate var(--dur-fast) var(--ease-ignite),
+    background-color var(--dur-fast) var(--ease-ignite);
+}
+
+.tune-check input:checked {
+  border-color: var(--adc-ember-text);
+}
+
+.tune-check input:checked::after {
+  translate: 11px 0;
+  background: var(--adc-ember);
+}
+
+.tune-check input:focus-visible {
+  outline: 2px solid var(--adc-ember);
+  outline-offset: 2px;
+}
+
+.tune-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--adc-border);
+}
+
+.tune-btn {
+  padding: 7px 12px;
+  border: 1px solid var(--adc-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--adc-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-ignite),
+    border-color var(--dur-fast) var(--ease-ignite);
+}
+
+.tune-btn:hover {
+  color: var(--adc-ember-text);
+  border-color: var(--adc-ember-text);
+}
+
+.tune-note {
+  margin-top: var(--space-3);
+  color: var(--adc-text-muted);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tune,
+  .tune.is-open,
+  .tune-toggle {
+    transition-duration: 1ms;
+  }
+}

@@ -1,0 +1,162 @@
+---
+/**
+ * ApexScene — the drive, running behind the whole page.
+ *
+ * A full-page, fixed WebGL canvas (hand-rolled, no runtime dependency —
+ * ported from prototypes/apex's v2 renderer): a wedge car drives a road
+ * generated FROM the home page's own six beats (Arrival → Orientation →
+ * Resonance → Proof → Warmth → Invitation), so the scenery — starting
+ * grid, gantries, a tunnel, a hard corner, a climb, a summit overlook —
+ * always lands under the matching section. Scroll is the throttle;
+ * scrolling itself is never touched.
+ *
+ * Same road, two times of day: Night is the original v2 look; Daylight
+ * re-lights the same geometry from src/scripts/apex/scene/palette.js
+ * rather than hiding the scene. Deliberate departure from
+ * DESIGN-LANGUAGE §10 ("no WebGL by conviction") — see
+ * src/scripts/apex/main.js for the full accounting of what that costs
+ * and how the fallbacks hold the line anyway.
+ */
+---
+
+<div class="apex-scene" aria-hidden="true">
+  <!-- The same night, in CSS: shown before the canvas goes live, and
+       permanently if WebGL is unavailable. Never a blank frame. -->
+  <div class="apex-fallback"></div>
+  <canvas class="apex-canvas" id="apex-canvas"></canvas>
+  <!-- The reading scrim: every beat's text sits in the left column,
+       so it gets a deeper, steadier pocket of night regardless of
+       what the drive is doing behind it — the same "light falls off
+       toward the reading column" idiom HeroArt's own off-frame key
+       (positioned upper-right) already implied for the hero alone,
+       now held for the whole page. -->
+  <div class="apex-scrim"></div>
+</div>
+
+<style>
+  .apex-scene {
+    position: fixed;
+    inset: 0;
+    /* One step behind .drift, so the page's own warm glow and grain
+       keep compositing over the drive exactly as they do today. */
+    z-index: calc(var(--z-underglow) - 2);
+    pointer-events: none;
+  }
+
+  .apex-fallback {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(140vmax 70vmax at 50% 118%, rgba(155, 35, 24, 0.16), transparent 62%),
+      radial-gradient(60vmax 34vmax at 72% 108%, rgba(255, 107, 43, 0.1), transparent 65%),
+      var(--adc-bg-base);
+  }
+
+  /* Daylight: a breath of the morning-blue sky above, warm light low —
+     echoing the re-graded WebGL sky so boot never reads as a re-light. */
+  :global([data-theme='daylight']) .apex-fallback {
+    background:
+      linear-gradient(rgba(148, 178, 224, 0.35), transparent 55%),
+      radial-gradient(140vmax 70vmax at 50% 118%, rgba(224, 86, 22, 0.12), transparent 62%),
+      radial-gradient(60vmax 34vmax at 72% 108%, rgba(255, 178, 120, 0.14), transparent 65%),
+      var(--adc-bg-base);
+  }
+
+  .apex-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-settle);
+  }
+
+  .apex-canvas.is-live {
+    opacity: 1;
+  }
+
+  /* The scrim is the second half of the reading guard: the renderer
+     holds its bright line and point passes out of the measured text
+     column (see scene/scene.js `readingGuard`), and this settles the
+     opaque half of the picture — asphalt, body panels, sky — under the
+     copy. Multi-stop rather than one linear ramp, and reaching to ~68%
+     rather than 52%, because the copy column reaches past midframe at
+     every desktop width the site actually gets read at. */
+  .apex-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--adc-bg-base) 72%, transparent) 0%,
+      color-mix(in srgb, var(--adc-bg-base) 60%, transparent) 26%,
+      color-mix(in srgb, var(--adc-bg-base) 34%, transparent) 48%,
+      color-mix(in srgb, var(--adc-bg-base) 12%, transparent) 62%,
+      transparent 78%
+    );
+  }
+
+  /* Daylight reads dark-on-light, and the car is the darkest thing in
+     the frame — the reading pocket must be much stronger and reach
+     further right than night's, or paragraphs collide with the drive. */
+  :global([data-theme='daylight']) .apex-scrim {
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--adc-bg-base) 92%, transparent) 0%,
+      color-mix(in srgb, var(--adc-bg-base) 74%, transparent) 30%,
+      color-mix(in srgb, var(--adc-bg-base) 34%, transparent) 58%,
+      transparent 80%
+    );
+  }
+
+  /* No WebGL, context loss, or the module never boots: the CSS night
+     stands in permanently — a calm fallback beats a flicker. */
+  :global(html.apex-dead) .apex-canvas {
+    display: none;
+  }
+
+  /* Mobile: atmosphere behind the copy, not the whole show. Narrow
+     screens have no reading column — the copy spans the full width —
+     so BOTH themes get the full-frame veil daylight already had, with
+     a little extra weight still gathered at the left where the copy
+     starts. That replaces the old blanket `opacity: 0.6` on the whole
+     scene: dimming everything equally made the picture murky without
+     ever getting the bright road paint below body-text contrast, which
+     is the actual job. The renderer's own guard (deeper below 1024px)
+     does that half. */
+  @media (max-width: 1023px) {
+    .apex-scene {
+      opacity: 0.82;
+    }
+
+    .apex-scrim {
+      background:
+        linear-gradient(
+          100deg,
+          color-mix(in srgb, var(--adc-bg-base) 46%, transparent) 0%,
+          transparent 72%
+        ),
+        color-mix(in srgb, var(--adc-bg-base) 46%, transparent);
+    }
+
+    :global([data-theme='daylight']) .apex-scrim {
+      background:
+        linear-gradient(
+          100deg,
+          color-mix(in srgb, var(--adc-bg-base) 55%, transparent) 0%,
+          transparent 72%
+        ),
+        color-mix(in srgb, var(--adc-bg-base) 55%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apex-canvas {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/apex/main';
+</script>

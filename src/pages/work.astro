@@ -1,0 +1,123 @@
+---
+/**
+ * Work — the evidence layer (AUDIT-03 §UX-03). Not a portfolio: a short,
+ * checkable list of what is actually being built, in the ledger idiom
+ * /now already uses (label → plain sentence, hairline rows, one quiet
+ * Reveal). Fields with nothing true to say are absent, not padded — the
+ * page is thin because the proof is thin, and pretending otherwise would
+ * break the one thing this site has: its voice.
+ *
+ * Deliberately not in `nav` and not in the sitemap until FinTrack has a
+ * showable artefact (Header.astro: an empty nav item is a broken promise).
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+import { pageMeta, workIntro, work } from '../data/site';
+---
+
+<Base
+  title={pageMeta.work.title}
+  description={pageMeta.work.description}
+  ogImage={pageMeta.work.ogImage}
+  ogImageAlt={pageMeta.work.ogImageAlt}
+  drift="low"
+>
+  <PageIntro heading="Work" intro={workIntro} />
+
+  {
+    work.map((entry) => {
+      const id = `work-${entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+      return (
+        <Section kicker={entry.marker} labelledBy={id} class="work-section">
+          <h2 class="t-h2 work-title" id={id} data-reveal>
+            {entry.title}
+          </h2>
+          <dl class="work-dl">
+            {entry.fields.map((field, i) => (
+              <div class="work-item" data-reveal style={`--stagger: ${i + 1}`}>
+                <dt class="mono work-label">{field.label}</dt>
+                <dd class="work-desc">{field.text}</dd>
+              </div>
+            ))}
+          </dl>
+          {entry.link && (
+            <p class="work-link" data-reveal style="--stagger: 4">
+              <a class="link-quiet" href={entry.link.href}>
+                {entry.link.label}
+                <Icon name="arrow-right" size={14} />
+              </a>
+            </p>
+          )}
+        </Section>
+      );
+    })
+  }
+
+  <div class="container work-close">
+    <p class="mono work-close-line" data-reveal>
+      <a class="link-quiet" href="/now/"
+        >the dated version of all this<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+    <p class="mono work-close-line" data-reveal style="--stagger: 1">
+      <a class="link-quiet" href="/contact/"
+        >or ask me about it<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </div>
+</Base>
+
+<style>
+  /* Utility rhythm, matching /fuel — tighter than narrative beats. */
+  :global(.work-section.beat) {
+    padding-block: var(--space-7);
+  }
+
+  .work-title {
+    color: var(--adc-text-primary);
+  }
+
+  .work-dl {
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--adc-border);
+  }
+
+  .work-item {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--adc-border);
+  }
+
+  .work-label {
+    color: var(--adc-text-muted);
+  }
+
+  .work-desc {
+    margin: 0;
+    color: var(--adc-text-secondary);
+    max-width: 62ch;
+  }
+
+  .work-link {
+    margin-top: var(--space-5);
+  }
+
+  /* Same close idiom as /story and /now — two quiet mono exits. */
+  .work-close {
+    padding-block: calc(var(--space-beat) / 2) var(--space-beat);
+  }
+
+  .work-close-line + .work-close-line {
+    margin-top: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .work-item {
+      grid-template-columns: 180px 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

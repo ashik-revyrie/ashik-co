@@ -9,6 +9,7 @@
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import NowGroup from '../components/NowGroup.astro';
+import Icon from '../components/Icon.astro';
 import { pageMeta, now, nowIntro, nowLedger } from '../data/site';
 ---
 
@@ -27,15 +28,36 @@ import { pageMeta, now, nowIntro, nowLedger } from '../data/site';
     </p>
     {nowLedger.map((group) => <NowGroup title={group.title} items={group.items} />)}
   </div>
+
+  <div class="container ledger-close">
+    <p class="mono ledger-close-line" data-reveal>
+      <a class="link-quiet" href="/contact/"
+        >say hi<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+    <p class="mono ledger-close-line" data-reveal style="--stagger: 1">
+      <a class="link-quiet" href="/story/"
+        >the full story<Icon name="arrow-right" size={14} /></a
+      >
+    </p>
+  </div>
 </Base>
 
 <style>
   .ledger {
-    padding-block: var(--space-8) var(--space-beat);
+    padding-block: var(--space-8) 0;
   }
 
   .ledger-stamp {
     color: var(--adc-text-primary);
     letter-spacing: 0.08em;
+  }
+
+  .ledger-close {
+    padding-block: calc(var(--space-beat) / 2) var(--space-beat);
+  }
+
+  .ledger-close-line + .ledger-close-line {
+    margin-top: var(--space-3);
   }
 </style>

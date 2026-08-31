@@ -1,0 +1,99 @@
+/* ============================================================
+   ASSEMBLY — tokens
+   Mirrored from the production Night theme (src/styles/tokens.css)
+   byte-for-byte, so anything tuned here transfers 1:1. No
+   prototype-only variables — this piece has no tune panel.
+   ============================================================ */
+
+:root {
+  /* ---- Night ---- */
+  --adc-bg-base: #0c0a09;
+  --adc-bg-surface-1: #151110;
+  --adc-bg-surface-2: #1e1815;
+  --adc-bg-surface-3: #282019;
+  --adc-scrim: rgba(12, 10, 9, 0.95);
+
+  --adc-text-primary: #f5f0ea;
+  --adc-text-secondary: #b8ada2;
+  --adc-text-muted: #8d8276;
+  --adc-text-on-ember: #0c0a09;
+
+  --adc-ember: #ff6b2b;
+  --adc-ember-text: #ff6b2b;
+  --adc-ember-bright: #ff8a4d;
+  --adc-ember-fill: #ff6b2b;
+  --adc-ember-fill-hover: #ff8a4d;
+  --adc-heat: #9b2318;
+  --adc-heat-deep: #661410;
+  --adc-gold-faint: #ffb25e;
+
+  --adc-border: rgba(245, 240, 234, 0.1);
+  --adc-border-strong: rgba(245, 240, 234, 0.18);
+  --adc-glow: rgba(255, 107, 43, 0.18);
+  --adc-selection: rgba(255, 107, 43, 0.25);
+
+  --adc-gradient-text: linear-gradient(
+    100deg,
+    var(--adc-ember) 0%,
+    var(--adc-gold-faint) 100%
+  );
+
+  --adc-shadow-raise: 0 8px 32px var(--adc-glow);
+
+  /* ---- Type — fluid 390 → 1440, ratio ≈1.25 ---- */
+  --font-display: 'General Sans', 'General Sans Fallback', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace,
+    'Courier New', monospace;
+
+  --text-display-xl: clamp(2.75rem, 1.543rem + 4.952vw, 6rem);
+  --text-display: clamp(2.25rem, 1.6rem + 2.667vw, 4rem);
+  --text-body-lg: clamp(1.125rem, 1.055rem + 0.286vw, 1.3125rem);
+  --text-body: clamp(1rem, 0.977rem + 0.095vw, 1.0625rem);
+  --text-h1: clamp(1.75rem, 1.379rem + 1.524vw, 2.75rem);
+  --text-small: 0.875rem;
+  --text-mono: clamp(0.8125rem, 0.789rem + 0.095vw, 0.875rem);
+
+  --weight-display: 650;
+  --weight-heading: 600;
+  --weight-body: 400;
+  --weight-mono: 450;
+
+  /* ---- Space (base-4) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --content-max: 1200px;
+  --page-margin: clamp(20px, 1.25rem + 2.5vw, 48px);
+  --header-h: 64px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 6px;
+  --radius-full: 9999px;
+
+  /* ---- Z ---- */
+  --z-header: 100;
+  --z-skip: 300;
+
+  /* ---- Motion ---- */
+  --dur-instant: 120ms;
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --ease-ignite: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.33, 0, 0.15, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
+}

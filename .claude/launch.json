@@ -2,6 +2,19 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "dev-apex",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "4340"],
+      "port": 4340,
+      "autoPort": false
+    },
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "4320"],
+      "port": 4320
+    },
+    {
       "name": "preview",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "preview", "--", "--port", "4321"],
@@ -19,6 +32,30 @@
       "runtimeArgs": ["run", "preview", "--", "--port", "4330"],
       "port": 4330,
       "autoPort": false
+    },
+    {
+      "name": "proto-landing",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "prototypes/landing-animation"],
+      "port": 4173
+    },
+    {
+      "name": "proto-firekeeper",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4174", "--directory", "prototypes/firekeeper"],
+      "port": 4174
+    },
+    {
+      "name": "proto-assembly",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4175", "--directory", "prototypes/assembly"],
+      "port": 4175
+    },
+    {
+      "name": "proto-apex",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4176", "--directory", "prototypes/apex"],
+      "port": 4176
     }
   ]
 }

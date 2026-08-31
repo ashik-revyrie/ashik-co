@@ -316,7 +316,7 @@ const isCurrent = (href: string) =>
     color: var(--adc-ember-text);
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     .nav {
       display: block;
     }
@@ -419,7 +419,7 @@ const isCurrent = (href: string) =>
 
     // Crossing into desktop hides the overlay via media query; without
     // this, an open menu would strand the scroll lock and inert frame.
-    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+    matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
       if (e.matches && !overlay.hidden) closeMenu(true);
     });
 

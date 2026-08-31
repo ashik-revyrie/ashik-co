@@ -2,6 +2,12 @@
 /**
  * Section shell (DESIGN-SYSTEM §11.3) — vertical-rhythm wrapper with an
  * optional mono kicker (max one per beat) and optional hairline above.
+ *
+ * `pin`: the beat holds the viewport (position: sticky) while `dwell`
+ * of extra scroll passes beneath it, then releases to the next beat —
+ * the same pin-and-release story pacing the APEX prototype used, now
+ * available to any page that wants a beat to read as its own full
+ * scene rather than a content block passing by.
  */
 interface Props {
   /** Wayfinding kicker, e.g. "01 — WHO". Real data only. */
@@ -12,6 +18,10 @@ interface Props {
   class?: string;
   /** Set to -1 on anchor targets so deep links move focus (WCAG 2.4.3). */
   tabindex?: number;
+  /** Hold the beat on screen (position: sticky) for `dwell` of scroll. */
+  pin?: boolean;
+  /** Total scroll height of a pinned beat, e.g. "100vh". */
+  dwell?: string;
 }
 const {
   kicker,
@@ -20,19 +30,41 @@ const {
   labelledBy,
   class: className,
   tabindex,
+  pin = false,
+  dwell = '100vh',
 } = Astro.props;
 ---
 
 <section
-  class:list={['beat', { 'has-hairline': hairline }, className]}
+  class:list={['beat', { 'has-hairline': hairline, 'beat-pin': pin }, className]}
   id={id}
   aria-labelledby={labelledBy}
   tabindex={tabindex}
+  style={pin ? `--beat-dwell: ${dwell}` : undefined}
 >
-  <div class="container">
-    {kicker && <p class="kicker beat-kicker" data-reveal>{kicker}</p>}
-    <slot />
-  </div>
+  {
+    pin ? (
+      <div class="beat-pin-inner">
+        <div class="container">
+          <div class="beat-fade">
+            {kicker && <p class="kicker beat-kicker" data-reveal>{kicker}</p>}
+            <slot />
+          </div>
+          {/* Onward links (UX-05) live outside `.beat-fade` so the
+              beat-release exit animation never touches them — the
+              content above may dissolve, but "the full story →" stays
+              fully legible until the beat is gone. */}
+          <slot name="more" />
+        </div>
+      </div>
+    ) : (
+      <div class="container">
+        {kicker && <p class="kicker beat-kicker" data-reveal>{kicker}</p>}
+        <slot />
+        <slot name="more" />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -41,12 +73,55 @@ const {
     scroll-margin-top: calc(var(--header-h) + var(--space-4));
   }
 
-  .beat.has-hairline > .container {
+  .beat.has-hairline .container {
     border-top: 1px solid var(--adc-border);
     padding-top: calc(var(--space-beat) / 2);
   }
 
   .beat-kicker {
     margin-bottom: var(--space-6);
+  }
+
+  .beat-pin {
+    position: relative;
+    min-height: var(--beat-dwell, 100vh);
+    padding-block: 0;
+  }
+
+  .beat-pin-inner {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--space-beat) / 2);
+  }
+
+  /* The release: when a pinned beat's dwell runs out and it starts to
+     leave, its content eases up and dims — the scene hands the viewport
+     to the next beat instead of being shoved off. Scroll-driven (scrub-
+     tied, no timers), progressive: browsers without view timelines keep
+     the plain scroll-away, which is the current behavior.
+
+     Scoped to `.beat-fade`, not `.beat-pin-inner` (UX-05): opacity
+     cascades to every descendant, so the onward link ("the full story
+     →") has to sit outside the animated box, not merely opt out of it,
+     or it would inherit the ramp regardless of its own opacity value. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .beat-fade {
+        animation: beat-release linear both;
+        animation-timeline: view();
+        animation-range: exit 25% exit 70%;
+      }
+    }
+  }
+
+  @keyframes beat-release {
+    to {
+      opacity: 0;
+      translate: 0 -28px;
+    }
   }
 </style>

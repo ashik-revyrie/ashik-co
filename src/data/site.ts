@@ -101,6 +101,60 @@ export const nowLedger = [
   },
 ] as const;
 
+/** Work — the evidence layer (AUDIT-03 §UX-03). Deliberately thin: only
+    facts that already exist elsewhere in this repo appear here. A field
+    with no verified content is omitted rather than filled — an invented
+    artefact costs more credibility than an absent one, and the mono voice
+    tells only the truth. When FinTrack has something showable (a link, a
+    screenshot, a dated release), it gets an `artefact` field and this page
+    earns its place in `nav`. */
+export const workIntro =
+  'The things I’m actually building, and how far along they are. Not case studies — nothing here is finished enough to write one about yet.';
+
+export interface WorkEntry {
+  marker: string;
+  title: string;
+  fields: ReadonlyArray<{ label: string; text: string }>;
+  /** Onward link, only where one genuinely exists. */
+  link?: { href: string; label: string };
+}
+
+export const work: readonly WorkEntry[] = [
+  {
+    marker: '01 — FINTRACK',
+    title: 'FinTrack',
+    fields: [
+      {
+        label: 'what it is',
+        text: 'A personal financial operating system: understand your money, automate the busywork, decide with less friction.',
+      },
+      {
+        label: 'why it exists',
+        text: 'The personal finance product I always wanted and could never find — simple on the surface, deep underneath, honest about how people actually behave with money. It’s also my proving ground for everything I believe about building with AI.',
+      },
+      {
+        label: 'current state',
+        text: 'In build. There is nothing public to link to, show, or date yet — so nothing is claimed here.',
+      },
+    ],
+  },
+  {
+    marker: '02 — ASHIK.CO',
+    title: 'ashik.co',
+    fields: [
+      {
+        label: 'what it is',
+        text: 'This site. Designed and written before a line of code, on purpose.',
+      },
+      {
+        label: 'current state',
+        text: 'Shipped, and the one thing on this page you can check yourself — you’re inside it.',
+      },
+    ],
+    link: { href: '/', label: 'take it from the top' },
+  },
+] as const;
+
 export interface Conviction {
   statementBefore: string;
   emphasis: string;
@@ -317,7 +371,7 @@ export const fuelPage: ReadonlyArray<{
 
 export const contact = {
   closingLine: 'The best time to know a founder is before the company exists.',
-  bio: 'I’m interested in products that simplify complex decisions. Right now that means AI-assisted product development, thoughtful software design, and FinTrack. Every project is a chance to refine my thinking and build something that lasts.',
+  bio: 'I’m interested in conversations about AI products, building from zero, and problems worth turning into software. FinTrack is where I’m testing that right now.',
   nudge:
     'Building something? Hiring someone? Disagree with a conviction? All good reasons to write.',
 } as const;
@@ -337,6 +391,13 @@ export const pageMeta = {
       'A dated ledger of what I’m building, learning, and thinking about. No retroactive edits.',
     ogImage: '/og/now.png',
     ogImageAlt: 'ADC mark with the headline “Now” on ashik.co',
+  },
+  work: {
+    title: 'Work — Ashik Dinesh',
+    description:
+      'What I’m actually building, and how far along it is: FinTrack and this site.',
+    ogImage: '/og/work.png',
+    ogImageAlt: 'ADC mark with the headline “Work” on ashik.co',
   },
   fuel: {
     title: 'Fuel — Ashik Dinesh',
