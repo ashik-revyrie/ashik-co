@@ -36,7 +36,6 @@ import { pageMeta, fuelIntro, fuelPage } from '../data/site';
               meta={item.meta}
               take={item.take}
               stagger={i % 3}
-              emphasizeTake
             />
           ))}
         </div>
@@ -72,21 +71,30 @@ import { pageMeta, fuelIntro, fuelPage } from '../data/site';
     margin-top: var(--space-3);
   }
 
+  /* Card grid (VIS-04): 6 then 4 of the 12 shared columns per card.
+     Because the gap is --grid-gap, `repeat(n, 1fr)` inside `.container`
+     resolves to exact column multiples — 2 cards = 588px each, 3 cards
+     = 384px each at --content-max — so card edges sit on the same
+     verticals as the rails on /story, /now and /work. */
   .fuel-page-grid {
     display: grid;
     gap: var(--space-4);
+    /* Cards size to their own content (VIS-10) — stretching every card
+       in a row to the tallest one left uneven empty space below shorter
+       takes now that the support block no longer pins to the floor. */
+    align-items: start;
   }
 
   @media (min-width: 640px) {
     .fuel-page-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-5);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
     }
   }
 
   @media (min-width: 1024px) {
     .fuel-page-grid {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

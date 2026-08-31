@@ -1,9 +1,11 @@
 ---
 /**
  * Fuel card (DESIGN-SYSTEM §11.12) — one component, three variants
- * (book / place / film). The take is the content; title and metadata
- * support it. Desktop hover: ≤3° tilt toward the cursor + under-glow
- * (the maximum permitted "3D object" in v1). Touch: plain pressed state.
+ * (book / place / film). Take-first hierarchy everywhere (EXPERIENCE §6):
+ * the take is the largest text on the card — the opinion is the content,
+ * title and metadata support it below. Desktop hover: ≤3° tilt toward the
+ * cursor + under-glow (the maximum permitted "3D object" in v1). Touch:
+ * plain pressed state.
  */
 import type { FuelVariant } from '../data/site';
 
@@ -13,47 +15,23 @@ interface Props {
   meta?: string;
   take: string;
   stagger?: number;
-  /**
-   * Fuel-page hierarchy (EXPERIENCE §6): the take is the largest text on
-   * the card — the opinion is the content; title and metadata support it.
-   * Home's condensed strip keeps the title-first hierarchy.
-   */
-  emphasizeTake?: boolean;
 }
-const {
-  variant,
-  title,
-  meta,
-  take,
-  stagger = 0,
-  emphasizeTake = false,
-} = Astro.props;
+const { variant, title, meta, take, stagger = 0 } = Astro.props;
 ---
 
-<article
-  class:list={['fuel-card', { 'take-first': emphasizeTake }]}
-  data-tilt
-  data-reveal
-  style={`--stagger: ${stagger}`}
->
+<article class="fuel-card" data-tilt data-reveal style={`--stagger: ${stagger}`}>
   <p class="fuel-variant mono">{variant}</p>
-  {
-    emphasizeTake ? (
-      <>
-        <p class="t-h2 fuel-take-lead">{take}</p>
-        <h3 class="fuel-title-support">
-          {title}
-          {meta && <span class="fuel-meta mono"> — {meta}</span>}
-        </h3>
-      </>
-    ) : (
-      <>
-        <h3 class="t-h2 fuel-title">{title}</h3>
-        {meta && <p class="fuel-meta mono">{meta}</p>}
-        <p class="fuel-take">{take}</p>
-      </>
-    )
-  }
+  {/* VIS-12: set:html (not {take}) so a take string can mark a short
+      closing clause with <span class="fuel-take-nowrap"> — see the data
+      file and the .fuel-take-nowrap rule below. Every other take is
+      plain prose with no `<`/`&`, so this renders identically to text
+      interpolation for them; a future take that needs a literal `<` or
+      `&` must escape it (`&lt;` / `&amp;`). */}
+  <p class="t-h2 fuel-take" set:html={take} />
+  <div class="fuel-attribution">
+    <h3 class="fuel-title">{title}</h3>
+    {meta && <p class="fuel-meta mono">{meta}</p>}
+  </div>
 </article>
 
 <style>
@@ -61,8 +39,6 @@ const {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    height: 100%;
     padding: var(--space-5);
     background: var(--adc-bg-surface-1);
     border: 1px solid var(--adc-border);
@@ -108,34 +84,47 @@ const {
     color: var(--adc-text-muted);
   }
 
-  .fuel-title {
-    color: var(--adc-text-primary);
-  }
-
-  .fuel-meta {
-    color: var(--adc-text-muted);
-    margin-top: calc(-1 * var(--space-2));
-  }
-
   .fuel-take {
-    color: var(--adc-text-secondary);
-    margin-top: auto;
-  }
-
-  /* ---- take-first hierarchy (Fuel page) ---- */
-  .fuel-take-lead {
+    margin-top: var(--space-3);
     color: var(--adc-text-primary);
   }
 
-  .fuel-title-support {
-    margin-top: auto;
+  /* VIS-12: escape hatch for a take whose closing clause is too short to
+     survive `text-wrap: pretty` as its own sentence — pretty only guards
+     the very last line of a block, not an interior one, so "Uncomfortable"
+     was landing alone before "and correct." Nowrap below 640px (confirmed
+     to fit down to 320px, the narrowest supported width); back to normal
+     from 640px, where the 2-column grid narrows the card enough that
+     forcing it together would overflow instead of fixing anything.
+     :global because set:html content isn't in this component's scoped
+     style graph. */
+  :global(.fuel-take-nowrap) {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    :global(.fuel-take-nowrap) {
+      white-space: normal;
+    }
+  }
+
+  /* Deliberate fixed gap above the attribution block (VIS-10) — not
+     `margin-top: auto`, which pinned this block to the card floor and
+     made the gap above it vary with the take's line count card-to-card. */
+  .fuel-attribution {
+    margin-top: var(--space-6);
+  }
+
+  .fuel-title {
     font-size: var(--text-body);
     font-weight: var(--weight-heading);
     color: var(--adc-text-secondary);
   }
 
-  .fuel-title-support .fuel-meta {
-    font-weight: var(--weight-mono);
+  /* Its own line, separate from the title — the sans/mono seam never
+     wraps mid-attribution. */
+  .fuel-meta {
+    margin-top: var(--space-1);
     color: var(--adc-text-muted);
   }
 
