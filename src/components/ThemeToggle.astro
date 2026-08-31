@@ -2,7 +2,12 @@
 /**
  * Theme toggle — worded, not icon-only: Night / Daylight flanking the
  * spark glyph (lit in Night, outline by day). Activating it triggers Dawn
- * (DESIGN-SYSTEM §11.4, EXPERIENCE §11). One of the two permitted pills.
+ * (DESIGN-SYSTEM §11.4, EXPERIENCE §11). Unfilled label, not a pill
+ * (VIS-08): the nav must outrank the theme preference control, so this
+ * reads as mono chrome, not the brightest object in the header. Mobile
+ * shows one word only, and that word is the destination — "Daylight" by
+ * night, "Night" by day — so a phone visitor is told the other world
+ * exists (VIS-16) without the control growing beside "menu".
  */
 import Icon from './Icon.astro';
 ---
@@ -11,7 +16,7 @@ import Icon from './Icon.astro';
   class="theme-toggle mono"
   type="button"
   data-theme-toggle
-  aria-label="Night Daylight — switch to Daylight theme"
+  aria-label="Night Daylight - switch to Daylight theme"
 >
   <span class="tt-label tt-night" aria-hidden="true">Night</span>
   <span class="tt-spark"><Icon name="spark" size={12} /></span>
@@ -29,13 +34,35 @@ import Icon from './Icon.astro';
     align-items: center;
     gap: var(--space-2);
     min-height: 44px;
-    padding: var(--space-2) var(--space-4);
-    background: var(--adc-bg-surface-3);
-    border-radius: var(--radius-full);
-    /* Inactive hour rests at secondary: muted fails 4.5:1 on surface-3. */
+    min-width: 44px;
+    /* Unfilled: no surface, no radius, no shadow. A restrained label,
+       not a pill — the nav must read as the heavier object. */
+    padding-inline: var(--space-2);
     color: var(--adc-text-secondary);
-    box-shadow: var(--adc-shadow-rest);
-    transition: box-shadow var(--dur-instant) var(--ease-ignite);
+    transition: color var(--dur-instant) var(--ease-ignite);
+  }
+
+  .theme-toggle:hover,
+  .theme-toggle:focus-visible {
+    color: var(--adc-text-primary);
+  }
+
+  /* Mobile: one word only, so the control sits small and quiet beside
+     "menu" rather than dominating the header center. That word is the
+     DESTINATION, not the current state (VIS-16): the active hour is
+     already obvious — the whole page is lit that way — whereas a lone
+     "Night" never tells a phone visitor that Daylight exists at all.
+     Same footprint, same weight; it just names the other world. */
+  @media (max-width: 767px) {
+    .tt-night,
+    .tt-day {
+      display: none;
+    }
+
+    :global(html:not([data-theme='daylight'])) .tt-day,
+    :global([data-theme='daylight']) .tt-night {
+      display: inline;
+    }
   }
 
   .tt-label {
@@ -67,12 +94,6 @@ import Icon from './Icon.astro';
   .theme-toggle:focus-visible .tt-spark {
     filter: drop-shadow(0 0 6px var(--adc-glow))
       drop-shadow(0 0 2px var(--adc-ember));
-  }
-
-  .theme-toggle:hover {
-    box-shadow:
-      var(--adc-shadow-rest),
-      0 0 24px var(--adc-glow);
   }
 
   /* The match strikes the instant it's pressed — feedback before

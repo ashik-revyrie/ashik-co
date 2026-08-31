@@ -27,7 +27,7 @@ const isCurrent = (href: string) =>
       href="/"
       class="mark-link"
       data-magnetic
-      aria-label="Ashik Dinesh Chembra — home"
+      aria-label="Ashik Dinesh Chembra - home"
     >
       <Mark size={26} />
     </a>
@@ -51,7 +51,6 @@ const isCurrent = (href: string) =>
     </nav>
 
     <div class="header-end">
-      <ThemeToggle />
       <button
         class="menu-button mono"
         type="button"
@@ -61,6 +60,7 @@ const isCurrent = (href: string) =>
       >
         menu
       </button>
+      <ThemeToggle />
     </div>
   </div>
 </header>
@@ -75,7 +75,7 @@ const isCurrent = (href: string) =>
   hidden
 >
   <div class="menu-top container">
-    <a href="/" class="mark-link" aria-label="Ashik Dinesh Chembra — home">
+    <a href="/" class="mark-link" aria-label="Ashik Dinesh Chembra - home">
       <Mark size={26} />
     </a>
     <button class="menu-button mono" type="button" data-menu-close>
@@ -88,7 +88,7 @@ const isCurrent = (href: string) =>
         nav.map((item, i) => (
           <li class="menu-item" style={`--stagger: ${i}`}>
             <span class="menu-index mono" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')} —
+              {String(i + 1).padStart(2, '0')} -
             </span>
             <a
               class:list={['menu-link', 'display', { 'is-current': isCurrent(item.href) }]}
@@ -154,7 +154,9 @@ const isCurrent = (href: string) =>
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: var(--text-small);
+    /* Body-register size (not --text-small): nav must outrank the
+       mono, smaller theme control beside it (VIS-08). */
+    font-size: var(--text-body);
     color: var(--adc-text-secondary);
     text-decoration: none;
     transition:
@@ -188,22 +190,17 @@ const isCurrent = (href: string) =>
     transform: scaleX(1);
   }
 
-  /* Current page carries a lit spark bullet — color-and-shape, never
-     color alone. */
+  /* Current page carries the ember directly — color-and-shape, never
+     color alone: the label ignites AND the hairline stays permanently
+     drawn in (not just on hover), reusing .nav-link::after instead of
+     a separate triangle bullet. */
   .nav-link.is-current {
-    color: var(--adc-text-primary);
+    color: var(--adc-ember-text);
   }
 
-  .nav-link.is-current::before {
-    content: '';
-    position: absolute;
-    left: -12px;
-    top: 50%;
-    translate: 0 -50%;
-    border-style: solid;
-    border-width: 6px 0 0 6px;
-    border-color: transparent transparent transparent var(--adc-ember);
-    filter: drop-shadow(0 0 4px var(--adc-glow));
+  .nav-link.is-current::after {
+    background: var(--adc-ember);
+    transform: scaleX(1);
   }
 
   .header-end {
