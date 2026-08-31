@@ -19,7 +19,7 @@ import { pageMeta, site, contact, work, now } from '../data/site';
 const signature = [
   { label: 'title', value: site.jobTitle.toLowerCase() },
   { label: 'practice', value: site.jobTitles[1].toLowerCase() },
-  { label: 'building', value: work[0].title },
+  { label: 'building', value: work.find((entry) => entry.title === 'Horas')!.title },
   { label: 'as of', value: now.stamp.toLowerCase(), datetime: now.code },
 ];
 ---

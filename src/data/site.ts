@@ -21,11 +21,11 @@ export const site = {
   /** One-line identity for the Person node: the same wedge the hero
       states, compressed. */
   persona:
-    'Business analyst by training, product builder by practice. Currently building FinTrack, a personal financial operating system.',
+    'Business analyst by training, product builder by practice. Currently building Horas, a native macOS app for coordinating across timezones.',
   email: 'hello@ashik.co',
   title: 'Ashik Dinesh - I figure out what’s worth building. Then I build it.',
   description:
-    'Lead Business Analyst by title, product builder by practice. I spent my career figuring out what’s worth building - now I build it. Currently: FinTrack.',
+    'Lead Business Analyst by title, product builder by practice. I spent my career figuring out what’s worth building - now I build it. Currently: Horas.',
 } as const;
 
 export const now = {
@@ -65,6 +65,10 @@ export const nowLedger = [
   {
     title: 'Building',
     items: [
+      {
+        label: 'Horas',
+        text: 'A native macOS menu bar app for coordinating across timezones. SwiftUI, Swift 6, fully offline.',
+      },
       {
         label: 'FinTrack',
         text: 'A personal financial operating system: understand your money, automate the busywork, decide with less friction.',
@@ -411,7 +415,7 @@ export const fuelPage: ReadonlyArray<{
 
 export const contact = {
   closingLine: 'The best time to know a founder is before the company exists.',
-  bio: 'I spent my career finding the problem and handing the build to someone else. Now I do both. Happy to talk about problems worth turning into software, building from zero, and what AI actually changes. FinTrack is where I’m testing it.',
+  bio: 'I spent my career finding the problem and handing the build to someone else. Now I do both. Happy to talk about problems worth turning into software, building from zero, and what AI actually changes. Horas is what I’m building right now.',
   nudge:
     'Building something? Hiring someone? Disagree with a conviction? All good reasons to write.',
 } as const;
@@ -435,7 +439,7 @@ export const pageMeta = {
   work: {
     title: 'Work - Ashik Dinesh',
     description:
-      'What I’m actually building, and how far along it is: FinTrack and this site.',
+      'What I’m actually building, and how far along it is: Horas, FinTrack, and this site.',
     ogImage: '/og/work.png',
     ogImageAlt: 'ADC mark with the headline “Work” on ashik.co',
   },
