@@ -5,9 +5,16 @@
  * that's what a ledger is. Density is honest; nothing here animates
  * beyond one quiet Reveal.
  */
+import Icon from './Icon.astro';
+
 interface Props {
   title: string;
-  items: ReadonlyArray<{ label: string; text: string }>;
+  items: ReadonlyArray<{
+    label: string;
+    text: string;
+    /** Onward link, only where one genuinely exists. */
+    link?: { href: string; label: string };
+  }>;
 }
 const { title, items } = Astro.props;
 const slug = title.toLowerCase().replace(/\s+/g, '-');
@@ -22,7 +29,15 @@ const slug = title.toLowerCase().replace(/\s+/g, '-');
       items.map((item, i) => (
         <div class="now-item rail-row" data-reveal style={`--stagger: ${i + 1}`}>
           <dt class="mono now-label">{item.label.toLowerCase()}</dt>
-          <dd class="now-desc">{item.text}</dd>
+          <dd class="now-desc">
+            {item.text}
+            {item.link && (
+              <a class="link-quiet now-link" href={item.link.href}>
+                {item.link.label}
+                <Icon name="arrow-right" size={14} />
+              </a>
+            )}
+          </dd>
         </div>
       ))
     }
@@ -61,5 +76,10 @@ const slug = title.toLowerCase().replace(/\s+/g, '-');
     margin: 0;
     color: var(--adc-text-secondary);
     max-width: var(--measure-prose);
+  }
+
+  .now-link {
+    display: inline-block;
+    margin-left: var(--space-2);
   }
 </style>

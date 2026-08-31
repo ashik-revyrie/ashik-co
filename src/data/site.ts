@@ -68,6 +68,7 @@ export const nowLedger = [
       {
         label: 'Horas',
         text: 'A native macOS menu bar app for coordinating across timezones. SwiftUI, Swift 6, fully offline.',
+        link: { href: '/work/horas/', label: 'more on Horas' },
       },
       {
         label: 'FinTrack',
