@@ -5,21 +5,18 @@
  * mark whose spark ignites on hover.
  */
 import Mark from './Mark.astro';
-import { site, now } from '../data/site';
+import { site } from '../data/site';
 ---
 
 <footer class="site-footer">
   <div class="container footer-inner mono">
-    <a href="/" class="footer-mark" aria-label="Ashik Dinesh Chembra — home">
+    <a href="/" class="footer-mark" aria-label="Ashik Dinesh Chembra - home">
       <Mark size={20} />
     </a>
     <p class="footer-line">
       © {site.fullName}
       <span class="footer-sep" aria-hidden="true">·</span>
       <a class="footer-link" href={`mailto:${site.email}`}>{site.email}</a>
-    </p>
-    <p class="footer-telemetry">
-      last updated: <time datetime={now.code}>{now.code}</time>
     </p>
   </div>
 </footer>
@@ -72,5 +69,14 @@ import { site, now } from '../data/site';
   .footer-link:focus-visible {
     color: var(--adc-text-primary);
     text-decoration-color: var(--adc-ember);
+  }
+
+  /* UX-08: same mobile tap-target fix as .link-quiet (base.css) — grow
+     the hit box to ~44px via padding-block instead of font-size. */
+  @media (max-width: 767px) {
+    .footer-link {
+      display: inline-block;
+      padding-block: var(--space-3);
+    }
   }
 </style>
