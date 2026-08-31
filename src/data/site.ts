@@ -11,7 +11,7 @@ export const site = {
   url: 'https://ashik.co',
   name: 'Ashik Dinesh',
   fullName: 'Ashik Dinesh Chembra',
-  jobTitle: 'AI Product Builder',
+  jobTitle: 'Lead Business Analyst',
   email: 'hello@ashik.co',
   title: 'Ashik Dinesh — I build AI products. Next: AI companies.',
   description:
@@ -41,7 +41,7 @@ export const now = {
 } as const;
 
 export const nowIntro =
-  'A dated ledger of what I’m actually doing. Updated monthly. No retroactive edits.';
+  'A dated ledger of what I’m actually doing. No retroactive edits.';
 
 /** The full ledger (CONTENT.md §3). One month so far — prior months will
     collapse under an `earlier` disclosure once they exist; rendering an
@@ -229,10 +229,10 @@ export const fuel: ReadonlyArray<{
 
 export const nav = [
   { label: 'Home', href: '/' },
-  { label: 'Story', href: '/story' },
-  { label: 'Now', href: '/now' },
-  { label: 'Fuel', href: '/fuel' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Story', href: '/story/' },
+  { label: 'Now', href: '/now/' },
+  { label: 'Fuel', href: '/fuel/' },
+  { label: 'Contact', href: '/contact/' },
 ] as const;
 
 export const fuelIntro =
@@ -329,23 +329,27 @@ export const pageMeta = {
     description:
       'From business analyst to product builder to founder-in-progress. Five chapters and five convictions.',
     ogImage: '/og/story.png',
+    ogImageAlt: 'ADC mark with the headline “The story” on ashik.co',
   },
   now: {
     title: 'Now — Ashik Dinesh',
     description:
-      'A dated monthly ledger of what I’m building, learning, and thinking about. Updated monthly, no retroactive edits.',
+      'A dated ledger of what I’m building, learning, and thinking about. No retroactive edits.',
     ogImage: '/og/now.png',
+    ogImageAlt: 'ADC mark with the headline “Now” on ashik.co',
   },
   fuel: {
     title: 'Fuel — Ashik Dinesh',
     description:
       'The inputs behind the work: books, places, and films that shaped how I build.',
     ogImage: '/og/fuel.png',
+    ogImageAlt: 'ADC mark with the headline “Fuel” on ashik.co',
   },
   contact: {
     title: 'Say hi — Ashik Dinesh',
     description:
       'The best time to know a founder is before the company exists. hello@ashik.co',
     ogImage: '/og/contact.png',
+    ogImageAlt: 'ADC mark with the headline “Say hi” on ashik.co',
   },
 } as const;

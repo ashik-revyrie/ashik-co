@@ -15,7 +15,7 @@ const { marker, prose, turningPoint, index } = Astro.props;
 ---
 
 <article class="chapter" data-chapter={index}>
-  <p class="kicker chapter-marker" data-reveal>{marker}</p>
+  <h3 class="kicker chapter-marker" data-reveal>{marker}</h3>
   <p class="body-lg chapter-prose" data-reveal style="--stagger: 1">{prose}</p>
   <p class="t-h2 chapter-turn" data-reveal style="--stagger: 2">
     {turningPoint}

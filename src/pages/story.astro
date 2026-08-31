@@ -19,6 +19,7 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
   title={pageMeta.story.title}
   description={pageMeta.story.description}
   ogImage={pageMeta.story.ogImage}
+  ogImageAlt={pageMeta.story.ogImageAlt}
   drift="low"
 >
   <PageIntro heading="The story" intro={storyIntro} />
@@ -62,7 +63,7 @@ import { pageMeta, storyIntro, chapters, convictions } from '../data/site';
 
   <div class="container story-close">
     <p class="mono story-close-line" data-reveal>
-      <a class="link-quiet" href="/now"
+      <a class="link-quiet" href="/now/"
         >the story continues in the ledger<Icon
           name="arrow-right"
           size={14}
