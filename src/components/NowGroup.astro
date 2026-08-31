@@ -20,9 +20,9 @@ const slug = title.toLowerCase().replace(/\s+/g, '-');
   <dl class="now-dl">
     {
       items.map((item, i) => (
-        <div class="now-item" data-reveal style={`--stagger: ${i + 1}`}>
+        <div class="now-item rail-row" data-reveal style={`--stagger: ${i + 1}`}>
           <dt class="mono now-label">{item.label.toLowerCase()}</dt>
-          <dd class="mono now-desc">{item.text}</dd>
+          <dd class="now-desc">{item.text}</dd>
         </div>
       ))
     }
@@ -44,9 +44,11 @@ const slug = title.toLowerCase().replace(/\s+/g, '-');
     border-top: 1px solid var(--adc-border);
   }
 
+  /* Columns and column-gap come from `.rail-row` (base.css) — the shared
+     --rail-width / --grid-gap pair, so the label rail here lines up with
+     the one on /work and with /story's chapter marker. */
   .now-item {
-    display: grid;
-    gap: var(--space-1) var(--space-5);
+    row-gap: var(--space-1);
     padding-block: var(--space-4);
     border-bottom: 1px solid var(--adc-border);
   }
@@ -58,12 +60,6 @@ const slug = title.toLowerCase().replace(/\s+/g, '-');
   .now-desc {
     margin: 0;
     color: var(--adc-text-secondary);
-    max-width: 70ch;
-  }
-
-  @media (min-width: 640px) {
-    .now-item {
-      grid-template-columns: 180px 1fr;
-    }
+    max-width: var(--measure-prose);
   }
 </style>

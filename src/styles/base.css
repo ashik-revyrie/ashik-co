@@ -21,7 +21,7 @@ body {
   font-family: var(--font-display);
   font-size: var(--text-body);
   font-weight: var(--weight-body);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   min-height: 100svh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -108,39 +108,57 @@ strong {
   font-size: var(--text-display-xl);
   font-weight: var(--weight-display);
   letter-spacing: -0.03em;
-  line-height: 0.98;
+  line-height: var(--leading-display-xl);
 }
 
 .display {
   font-size: var(--text-display);
   font-weight: var(--weight-display);
   letter-spacing: -0.025em;
-  line-height: 1;
+  line-height: var(--leading-display);
 }
 
 .t-h1 {
   font-size: var(--text-h1);
   font-weight: var(--weight-heading);
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: var(--leading-h1);
 }
 
 .t-h2 {
   font-size: var(--text-h2);
   font-weight: var(--weight-heading);
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: var(--leading-h2);
+}
+
+/* VIS-12: below 640px, `balance` optimizes for equal-length lines, which
+   in a narrow column produces the wrong objective — it was forcing short,
+   uneven-looking rags (hero) and 1-2 word orphans (FuelCard takes) as it
+   tried to even out lines that don't have the width to do so gracefully.
+   `pretty` avoids orphans without forcing artificial equality. Wider
+   viewports keep `balance` from the rule above — it reads fine once
+   there's room.
+   .t-h1 is deliberately left out: tested against the "who" beat copy,
+   `pretty` traded a mild 40%-ish line-length ratio for a genuine 1-word
+   orphan ("company.") that `balance` didn't have — a regression, not a
+   fix, for this class's actual content. */
+@media (max-width: 639px) {
+  .display-xl,
+  .t-h2 {
+    text-wrap: pretty;
+  }
 }
 
 .body-lg {
   font-size: var(--text-body-lg);
-  line-height: 1.6;
-  max-width: 62ch;
+  line-height: var(--leading-body-lg);
+  max-width: var(--measure-prose);
 }
 
 .t-small {
   font-size: var(--text-small);
-  line-height: 1.5;
+  line-height: var(--leading-small);
 }
 
 .mono {
@@ -148,7 +166,7 @@ strong {
   font-size: var(--text-mono);
   font-weight: var(--weight-mono);
   letter-spacing: 0.02em;
-  line-height: 1.6;
+  line-height: var(--leading-mono);
 }
 
 /* Wayfinding kicker — max one per beat, the logbook voice. */
@@ -161,13 +179,79 @@ strong {
   color: var(--adc-text-muted);
 }
 
-/* ---- Layout ---- */
+/* ---- Layout (VIS-04) ----
+   `.container` is the one place the shared content box is defined: every
+   page section, the header and the footer sit inside it, so all four
+   share the same left/right verticals at every width. The 12-column
+   grid described in tokens.css is measured inside this box — components
+   derive from --grid-gap / --grid-column / --rail-width rather than
+   redeclaring their own geometry. */
 
 .container {
   width: 100%;
-  max-width: calc(var(--content-max) + 2 * var(--page-margin));
+  max-width: calc(var(--content-max) + 2 * var(--layout-gutter));
   margin-inline: auto;
-  padding-inline: var(--page-margin);
+  padding-inline: var(--layout-gutter);
+}
+
+/* The ledger row (VIS-04): a metadata label on the shared rail, then
+   the sentence in the remaining 10 columns. Shared verbatim by /now
+   (NowGroup) and /work, which previously each declared their own
+   `180px 1fr`. Stacks below 640px.
+
+   /story's chapter marker is the same *idea* on the same --rail-width,
+   but it cannot use this class: its marker is `position: sticky` and
+   must stay in block flow at mobile, where a grid area only as tall as
+   the marker itself would kill the stick. It composes the tokens in its
+   own 1024px media query instead — the geometry still derives from
+   here, only the collapse behaviour differs. */
+.rail-row {
+  display: grid;
+  column-gap: var(--grid-gap);
+}
+
+@media (min-width: 640px) {
+  .rail-row {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+}
+
+/* The page spread (VIS-03): the desktop composition, one level up from
+   `.rail-row`. A primary column of 10 shared columns and a secondary
+   field of 2 (--rail-width) — the same vertical /story's chapter marker
+   and /now's ledger labels already sit on, so a spread page and a
+   full-width page share every edge.
+
+   The secondary field is a *field*, not a decoration: it only ever holds
+   information the page already owns (a chapter index, a ledger's date,
+   who you are writing to). Pages with nothing true to put there don't
+   use this class — /fuel's card grid already spans all 12 columns, and
+   /404 has one message and two exits, which is the whole page.
+
+   Placement is explicit (`grid-area`), not source order, so each page
+   keeps the DOM order its collapsed layout needs: /story's marker must
+   precede the chapters (it sticks to the top of the viewport on mobile),
+   /contact's signature must follow the invitation. Below 1024px the grid
+   simply does not exist and both children are blocks in that order.
+
+   1024px, not 640px: at tablet width the remaining 10 columns are too
+   narrow to hold a reading measure once 2 columns are spent, so the
+   field collapses a breakpoint earlier than `.rail-row` does. */
+@media (min-width: 1024px) {
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rail-width);
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .spread > .spread-main {
+    grid-area: 1 / 1;
+  }
+
+  .spread > .spread-aside {
+    grid-area: 1 / 2;
+  }
 }
 
 /* ---- Inline link (component 7): never color-only ---- */
@@ -202,8 +286,15 @@ strong {
   transform: translateX(3px);
 }
 
-/* Quiet mono link — the "the full story →" register. */
+/* Quiet mono link — the "the full story →" register.
+   Padding (not inline-flex) grows the hit area to ~44px per line:
+   flexing the anchor detaches its arrow icon onto its own line
+   whenever the link text wraps (e.g. the longer continuation
+   links at 320px), so the target height is added as invisible
+   vertical padding instead — it stacks per wrapped line, keeps
+   the icon glued to the last word, and never changes text width. */
 .link-quiet {
+  padding-block: 13px;
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   font-weight: var(--weight-mono);
@@ -234,6 +325,22 @@ strong {
 
 .link-quiet:hover .icon {
   transform: translateX(3px);
+}
+
+/* UX-08: below 768px, inline links like ".link-quiet" render with only
+   the text's own font-metrics as their hit box (~17px tall) — too small
+   to tap comfortably. `inline-block` + padding-block grows the box to
+   ~44px without touching font-size/weight; because these links each sit
+   alone on their own line (or paired on one line, separated
+   horizontally), the extra box height is absorbed by the surrounding
+   flow instead of overlapping a neighbor — no negative-margin
+   compensation needed. Text baseline is untouched since padding-block
+   is symmetric and inline-block's baseline is its content's baseline. */
+@media (max-width: 767px) {
+  .link-quiet {
+    display: inline-block;
+    padding-block: var(--space-3);
+  }
 }
 
 /* ============================================================

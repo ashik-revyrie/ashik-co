@@ -26,7 +26,6 @@
   /* Small/body-size accent duty. In Night, ember itself passes 4.5:1
      (≈6.9:1 on bg-base), so the token resolves to ember. */
   --adc-ember-text: #ff6b2b;
-  --adc-ember-bright: #ff8a4d;
   /* Primary button fill + its hover. Night: fill ember, hover brightens
      ("warming up"). Daylight re-derives both for label contrast. */
   --adc-ember-fill: #ff6b2b;
@@ -74,7 +73,10 @@
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace,
     'Courier New', monospace;
 
-  --text-display-xl: clamp(2.75rem, 1.543rem + 4.952vw, 6rem);
+  /* VIS-12: mobile floor lowered 2.75rem → 2.25rem (390px anchor unchanged,
+     max still 6rem @1440) so the hero settles to ~3 lines instead of 4-5
+     short/uneven ones at narrow widths — see index.astro .hero-copy. */
+  --text-display-xl: clamp(2.25rem, 0.857rem + 5.714vw, 6rem);
   --text-display: clamp(2.25rem, 1.6rem + 2.667vw, 4rem);
   --text-h1: clamp(1.75rem, 1.379rem + 1.524vw, 2.75rem);
   --text-h2: clamp(1.375rem, 1.19rem + 0.762vw, 1.875rem);
@@ -88,6 +90,23 @@
   --weight-body: 400;
   --weight-mono: 450;
 
+  /* ---- Leading (VIS-04) — the display/heading ladder lands on a 4px
+     rhythm at the top of the fluid range (1440px), so headings share
+     verticals with the base-4 space scale:
+       display-xl 96 · display 64 · h1 48 · h2 36
+     The reading sizes below stay OFF that rhythm on purpose: body copy
+     is set for optical comfort, and tightening 1.65 → 1.6 (or 1.6 →
+     1.52) to buy a round pixel would cost legibility for a rhythm no
+     reader can see. Intentional exception, not an oversight. ---- */
+  --leading-display-xl: 1; /* 96px @1440 */
+  --leading-display: 1; /* 64px @1440 */
+  --leading-h1: 1.09; /* 48px @1440 */
+  --leading-h2: 1.2; /* 36px @1440 */
+  --leading-body-lg: 1.6; /* optical */
+  --leading-body: 1.65; /* optical */
+  --leading-small: 1.5; /* optical */
+  --leading-mono: 1.6; /* optical */
+
   /* ---- Space (base-4) & rhythm ---- */
   --space-1: 4px;
   --space-2: 8px;
@@ -98,20 +117,61 @@
   --space-7: 48px;
   --space-8: 64px;
   --space-9: 96px;
-  --space-10: 128px;
-  --space-11: 192px;
   /* Section rhythm between narrative beats: 96px @390 → 192px @1440 */
   --space-beat: clamp(6rem, 3.78rem + 9.143vw, 12rem);
 
+  /* ============================================================
+     LAYOUT GRID (VIS-04) — one shared horizontal system.
+     Every page's ad-hoc grid derives from these; nothing invents its
+     own column or rail width. Reuse these names, don't add siblings.
+
+     The conceptual grid is 12 columns inside --content-max, separated
+     by --grid-gap. No component is forced to declare a literal
+     12-column CSS grid — any `repeat(n, 1fr)` whose gap is --grid-gap
+     lands on the same verticals for n ∈ {2, 3, 4, 6}, which is why the
+     card grids can stay simple and still align to the rails.
+
+       --content-max   1200   content box, gutters excluded
+       --grid-gap        24   the single column gap on the site
+       --grid-column     78   (1200 − 11×24) ÷ 12
+       --rail-width     180   2 columns + 1 gap (78+24+78)
+
+     180px is therefore not a taste value: it is what two columns of
+     this grid measure. It replaces the two ad-hoc rails that existed
+     before (160px on /story, 180px on /now + /work). The main column
+     beside a rail is the remaining 10 columns = 996px, so a rail page
+     and a full-width page share the same left edge and the same
+     interior verticals.
+     ============================================================ */
   --content-max: 1200px;
-  --page-margin: clamp(20px, 1.25rem + 2.5vw, 48px);
+  /* Page gutter — the padding between the viewport edge and the content box. */
+  --layout-gutter: clamp(20px, 1.25rem + 2.5vw, 48px);
+  --grid-columns: 12;
+  --grid-gap: var(--space-5); /* 24px — column gap AND rail gap */
+  --grid-column: calc((var(--content-max) - 11 * var(--grid-gap)) / 12);
+  /* Secondary metadata / visual rail: chapter position marker on
+     /story, ledger labels on /now and /work. Two columns wide. */
+  --rail-width: calc(2 * var(--grid-column) + var(--grid-gap)); /* 180px */
+
+  /* Reading measures — character-based, so they track the type scale.
+     Named by role so a component picks the register it is in rather
+     than guessing a ch value. */
+  --measure-prose: 62ch; /* long-form body: chapter prose, work rows */
+  --measure-lede: 58ch; /* page intro line under an h1 */
+  --measure-note: 52ch; /* short secondary aside: bio, nudge */
+  --measure-ledger: 70ch; /* dense mono ledger rows */
+  --measure-statement: 24ch; /* display-size statements (see VIS-13):
+    widened from 18ch — at 64px display type, 18ch produced 4-line wraps
+    with a 1-2 word orphan closer despite ~600px of unused canvas. 24ch
+    keeps a cap (unbounded would rag just as badly the other way) while
+    giving each of the 5 conviction statements room to settle into 2-3
+    lines of closer measure. */
+
   --header-h: 64px;
 
   /* ---- Radius ---- */
   --radius-sm: 6px;
   --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-full: 9999px;
 
   /* ---- Z-index scale (tokenized, no ad-hoc values) ---- */
   --z-underglow: -1;
@@ -124,7 +184,6 @@
   --dur-fast: 200ms;
   --dur-base: 300ms;
   --dur-slow: 450ms;
-  --dur-dawn: 800ms;
   --ease-ignite: cubic-bezier(0.2, 0, 0, 1);
   --ease-settle: cubic-bezier(0.33, 0, 0.15, 1);
   /* Spring: one soft overshoot, for release states and press feedback —
@@ -161,7 +220,6 @@
 
   --adc-ember: #e05616;
   --adc-ember-text: #b8430e;
-  --adc-ember-bright: #c24a10;
   /* Daylight primary-button fill takes ember-text duty so the label
      passes 4.5:1; hover deepens (gains pigment), per §3.2. */
   --adc-ember-fill: #b8430e;

@@ -64,7 +64,7 @@ function syncThemeLabels(theme: 'night' | 'daylight') {
         // Accessible name leads with the visible words (WCAG 2.5.3).
         btn.setAttribute(
           'aria-label',
-          `Night Daylight — switch to ${next} theme`
+          `Night Daylight - switch to ${next} theme`
         );
       }
     });
