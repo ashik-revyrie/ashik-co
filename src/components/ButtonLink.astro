@@ -1,9 +1,11 @@
 ---
 /**
- * Button / primary + ghost (DESIGN-SYSTEM §11.5–6).
+ * Button / primary + ghost (DESIGN-SYSTEM §11.5–6, VIS-09).
  * Primary: ember fill, glow bloom on hover, magnetic ≤6px (script-gated to
- * pointer:fine — one of two magnetic elements per page). Ghost: hairline
- * that warms to ember. Both carry the shared focus/active/touch grammar.
+ * pointer:fine — one of two magnetic elements per page). Ghost: an opaque,
+ * fully-weighted outline in the same 6px radius family as primary — a
+ * deliberate pair-mate, not "primary + absence." Both carry the shared
+ * focus/active/touch grammar.
  */
 import Icon from './Icon.astro';
 
@@ -40,7 +42,7 @@ const {
     gap: var(--space-2);
     min-height: 52px;
     padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-size: var(--text-body);
     font-weight: var(--weight-heading);
     letter-spacing: -0.01em;
@@ -90,10 +92,14 @@ const {
     box-shadow: 0 4px 16px var(--adc-glow);
   }
 
-  /* ---- Ghost: a hairline that warms. border-strong, not border: a
-     button's boundary is an affordance, not a divider. ---- */
+  /* ---- Ghost: primary's deliberate pair-mate, not its absence. Same
+     radius, same footprint — but an opaque, fully-weighted outline
+     (text-secondary, no alpha wash) instead of the near-invisible
+     border-strong hairline, so it reads as a designed second button
+     rather than a low-opacity leftover. Stays neutral (no ember at
+     rest) so the accent still only fires once per pair. ---- */
   .btn-ghost {
-    border: 1px solid var(--adc-border-strong);
+    border: 1px solid var(--adc-text-secondary);
     color: var(--adc-text-primary);
     background: transparent;
   }
