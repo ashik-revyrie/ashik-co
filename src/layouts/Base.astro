@@ -30,7 +30,7 @@ const {
   title,
   description,
   ogImage = '/og/home.png',
-  ogImageAlt = 'ADC mark with the headline “I build AI products. Next: AI companies.” on ashik.co',
+  ogImageAlt = 'ADC mark with the headline “I find what’s worth building. Now I build it.” on ashik.co',
   robots,
   drift = 'full',
 } = Astro.props;
@@ -43,7 +43,11 @@ const graph: unknown[] = [
     '@id': `${site.url}/#person`,
     name: site.fullName,
     alternateName: site.name,
-    jobTitle: site.jobTitle,
+    /* Both halves of what the visible site claims: the employed title and
+       the practice the pages actually demonstrate. "Founder" is a
+       trajectory on this site, so it is not asserted here. */
+    jobTitle: [...site.jobTitles],
+    description: site.persona,
     email: `mailto:${site.email}`,
     url: site.url,
   },

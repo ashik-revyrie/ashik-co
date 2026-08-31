@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Ashik Dinesh — I build AI products. Next: AI companies.",
+  "description": "Ashik Dinesh — I figure out what's worth building. Then I build it.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

@@ -69,6 +69,12 @@ function template(titleLines) {
   <rect width="1200" height="630" fill="${NIGHT.bg}"/>
   <rect width="1200" height="630" fill="url(#pool)"/>
   ${mark(96, 96, 0.55, NIGHT.text, NIGHT.ember)}
+  <!-- Name kicker (AUDIT-05): the raster card has to spell out the name
+       on its own — a reader who has never seen the ADC mark can't decode
+       it. Same treatment as the on-site .kicker eyebrow (mono, tracked,
+       muted), sat between the mark and the tagline so it reads as a
+       caption, not a logo lockup. -->
+  ${line('ASHIK DINESH', 96, 250, 30, NIGHT.secondary, 0.06)}
   ${lineSvg}
   ${line('ashik.co', 96, 540, 30, NIGHT.secondary, 0)}
 </svg>`;
@@ -78,8 +84,8 @@ const pages = [
   {
     file: 'home.png',
     lines: [
-      { text: 'I build AI products.', color: NIGHT.text },
-      { text: 'Next: AI companies.', color: NIGHT.ember },
+      { text: 'I find what’s worth building.', color: NIGHT.text },
+      { text: 'Now I build it.', color: NIGHT.ember },
     ],
   },
   { file: 'story.png', lines: [{ text: 'The story', color: NIGHT.text }] },
