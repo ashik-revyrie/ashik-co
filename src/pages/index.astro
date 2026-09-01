@@ -293,11 +293,11 @@ import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
   .hero-copy .display-xl::before {
     content: '';
     position: absolute;
-    left: -0.45em;
-    width: 7em; /* ~6.05em of text + feather margin, not the full
+    left: -0.4em;
+    width: 6.85em; /* ~6.05em of text + feather margin, not the full
       (~11em-capped) headline box */
-    bottom: -0.7em;
-    height: 2.8em; /* one line of .hero-line-ember plus feather room on
+    bottom: -0.55em;
+    height: 2.5em; /* one line of .hero-line-ember plus feather room on
       both sides — not the full (multi-line) headline box */
     z-index: -1;
     pointer-events: none;
@@ -308,7 +308,7 @@ import { site, now, nowIntro, homeConviction, fuel } from '../data/site';
        leaking straight through (worst case computed ~6.3:1) without
        carving a visibly darker patch into an already-near-black frame. */
     background: color-mix(in srgb, var(--adc-bg-base) 90%, transparent);
-    filter: blur(28px);
+    filter: blur(22px);
   }
 
   :global([data-theme='daylight']) .hero-copy .display-xl::before {
