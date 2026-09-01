@@ -294,12 +294,19 @@ export function buildCar(push, palette = NIGHT) {
  *
  * Daylight keeps them, warm rather than grey: an ember-tinted spark on
  * cream reads as heat, which is the point, where the old grey stroke
- * read as damage. They stay rarer and shorter than at night.
+ * read as damage. They stay shorter than at night — but not fewer: a
+ * real alpha-blended stroke (day's blend mode) needs far more opacity
+ * than an additive one (night's) to read against a bright background at
+ * all, so day sparks also carry a same-count alpha boost in scene.js's
+ * vertex shader (see the `uNight` mix in the kind==6.0 branch) rather
+ * than relying on scarcity to read as "rare heat".
  */
 function buildCarSparks(seg, palette) {
   const day = palette.mode === 'day';
   const { edge: EMBER, emberHot: EMBER_HOT, gold: GOLD } = palette.car;
-  const N = day ? 18 : 26;
+  // Was fewer by day; real alpha-blending needs more independent
+  // sparks than additive blending to reliably show one at any moment.
+  const N = 26;
   // A fixed, cheap hash: the mesh must be identical on every rebuild
   // (theme toggles rebuild it) or sparks would jump on a re-light.
   const rnd = (i, k) => {

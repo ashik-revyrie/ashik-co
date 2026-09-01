@@ -417,6 +417,14 @@ void main() {
     // Fade in fast, burn out long — plus per-spark brightness variance.
     float life = smoothstep(0.0, 0.07, f) * (1.0 - smoothstep(0.4, 1.0, f));
     mul *= life * (0.5 + h3 * 0.6) * clamp(uSpeed * 2.4 - 0.02, 0.0, 1.0);
+    // Sparks stack extra attenuation (life curve, per-spark variance) on
+    // top of what a static line already loses — night hides that under
+    // true additive blending (any nonzero alpha still adds visible
+    // light), but day's real alpha-blended stroke needs far more of it
+    // to read against a bright road/sky at all. uLineBoost (tuned for
+    // steady lines like fixtures and road paint) isn't enough on its
+    // own for something this transient.
+    mul *= mix(2.6, 1.0, step(0.5, uNight));
 
     taper = 1.0;                      // a spark is bright and fat at the
     widthScale = 0.62 + h2 * 0.75;    // head, thin and dim at the tail
