@@ -259,14 +259,18 @@ export function buildCar(push, palette = NIGHT) {
   tailLamp(0.55);
   tailLamp(-0.55);
 
-  /* ---- 12. Light trails (kind 3 — stretch with speed). Long-exposure
-     tail light is night vocabulary; daylight has no trails. ---- */
-  if (palette.mode !== 'day') {
-    const trail = { color: EMBER_HOT, width: 2.8, glow: 0.9, kind: 3 };
+  /* ---- 12. Light trails (kind 3 — stretch with scroll speed, the
+     line's own length reads directly as throttle). Both themes get
+     them now — the same real-alpha-vs-additive gap that made daylight
+     sparks unreadable (see buildCarSparks) applies here too, so day
+     gets a touch more width/glow than a straight port would carry. ---- */
+  {
+    const day = palette.mode === 'day';
+    const trail = { color: EMBER_HOT, width: day ? 3.6 : 2.8, glow: day ? 1.1 : 0.9, kind: 3 };
     seg([-2.35, 0.64, 0.55], [-5.1, 0.64, 0.55], trail);
     seg([-2.35, 0.64, -0.55], [-5.1, 0.64, -0.55], trail);
-    seg([-2.35, 0.8, 0.85], [-4.2, 0.8, 0.85], { ...trail, width: 1.8, glow: 0.6 });
-    seg([-2.35, 0.8, -0.85], [-4.2, 0.8, -0.85], { ...trail, width: 1.8, glow: 0.6 });
+    seg([-2.35, 0.8, 0.85], [-4.2, 0.8, 0.85], { ...trail, width: day ? 2.3 : 1.8, glow: day ? 0.75 : 0.6 });
+    seg([-2.35, 0.8, -0.85], [-4.2, 0.8, -0.85], { ...trail, width: day ? 2.3 : 1.8, glow: day ? 0.75 : 0.6 });
   }
 
   /* ---- 13. Sparks (kind 6) — see buildCarSparks. ---- */
